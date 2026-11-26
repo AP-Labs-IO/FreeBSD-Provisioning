@@ -70,10 +70,10 @@
         regexp: "(?i)^#?PermitRootLogin"
         line: PermitRootLogin prohibit-password
 
-- name: Configure 'latest' pkg ports repository
+- name: Configure latest pkg ports repository
   tags: [pkg, config]
   block:
-    - name: Create pkg repos directory
+    - name: Create local pkg repositories directory
       ansible.builtin.file:
         path: "{{ ansible_facts['localbase'] }}/etc/pkg/repos"
         state: directory
@@ -81,7 +81,7 @@
         group: wheel
         mode: "0755"
 
-    - name: Add 'latest' pkg ports repository
+    - name: Add latest pkg ports repository
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['localbase'] }}/etc/pkg/repos/FreeBSD.conf"
         block: |
