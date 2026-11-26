@@ -14,6 +14,7 @@ Role Variables
 | Variable                             | Default value                              | Description                                                                      |
 |--------------------------------------|--------------------------------------------|----------------------------------------------------------------------------------|
 | bootstrap_sensitive_logging_disabled | true                                       | Boolean that dictates whether task output considered sensitive is logged or not. |
+| bootstrap_use_latest_pkg_repository  | true                                       | Install core packages from the "latest" ports repository.                        |
 | bootstrap_core_packages              | See `bootstrap_core_packages` below.       | See `bootstrap_core_packages` below.                                             |
 | bootstrap_toor_shell                 | {{ ansible_facts['localbase'] }}/bin/bash  | toor's shell.                                                                    |
 | bootstrap_shell_config_files         | []                                         | See `bootstrap_shell_config_files` below.                                        |

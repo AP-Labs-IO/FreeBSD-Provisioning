@@ -71,6 +71,7 @@
         line: PermitRootLogin prohibit-password
 
 - name: Configure latest pkg ports repository
+  when: bootstrap_use_latest_pkg_repository
   tags: [pkg, config]
   block:
     - name: Create local pkg repositories directory
