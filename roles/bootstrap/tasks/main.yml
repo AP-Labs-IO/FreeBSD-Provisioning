@@ -70,26 +70,6 @@
         regexp: "(?i)^#?PermitRootLogin"
         line: PermitRootLogin prohibit-password
 
-- name: Create Ansible user
-  ansible.builtin.user:
-    name: "{{ bootstrap_ansible_user.name }}"
-    uid: "{{ bootstrap_ansible_user.uid | default(omit) }}"
-    comment: "{{ bootstrap_ansible_user.comment }}"
-    groups: wheel
-    append: true
-    shell: "{{ bootstrap_ansible_user.shell | default('/bin/sh') }}"
-    password: "{{ bootstrap_ansible_user.password | ansible.builtin.password_hash(hashtype='sha512', salt=bootstrap_ansible_user.salt) }}"
-    update_password: on_create
-  no_log: "{{ bootstrap_sensitive_logging_disabled }}"
-  tags: [ansible, user]
-
-- name: Add Ansible user SSH key
-  ansible.posix.authorized_key:
-    user: "{{ bootstrap_ansible_user.name }}"
-    key: "{{ lookup('ansible.builtin.file', 'keys/' + bootstrap_ansible_user.name + '_' + bootstrap_ansible_user.key_type + '.pub') }}"
-  no_log: "{{ bootstrap_sensitive_logging_disabled }}"
-  tags: [ansible, user, ssh, key]
-
 - name: Configure 'latest' pkg ports repository
   tags: [pkg, config]
   block:
@@ -153,6 +133,26 @@
   vars:
     dest: "/root/.{{ item.dest | default(item.src) }}"
   tags: [root, shell, config]
+
+- name: Create Ansible user
+  ansible.builtin.user:
+    name: "{{ bootstrap_ansible_user.name }}"
+    uid: "{{ bootstrap_ansible_user.uid | default(omit) }}"
+    comment: "{{ bootstrap_ansible_user.comment }}"
+    groups: wheel
+    append: true
+    shell: "{{ bootstrap_ansible_user.shell | default('/bin/sh') }}"
+    password: "{{ bootstrap_ansible_user.password | ansible.builtin.password_hash(hashtype='sha512', salt=bootstrap_ansible_user.salt) }}"
+    update_password: on_create
+  no_log: "{{ bootstrap_sensitive_logging_disabled }}"
+  tags: [ansible, user]
+
+- name: Add Ansible user SSH key
+  ansible.posix.authorized_key:
+    user: "{{ bootstrap_ansible_user.name }}"
+    key: "{{ lookup('ansible.builtin.file', 'keys/' + bootstrap_ansible_user.name + '_' + bootstrap_ansible_user.key_type + '.pub') }}"
+  no_log: "{{ bootstrap_sensitive_logging_disabled }}"
+  tags: [ansible, user, ssh, key]
 
 - name: Create local cron jobs directory
   ansible.builtin.file:
