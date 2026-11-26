@@ -62,7 +62,7 @@ Example Playbook
   roles:
     - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
 
-- name: ...
+- name: Tune Host Settings
   hosts: all
   roles:
     - { role: ap_labs.freebsd_provisioning.host_tuning, tags: [host_tuning] }
