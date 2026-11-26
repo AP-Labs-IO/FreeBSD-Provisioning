@@ -21,7 +21,7 @@ The collection is broken down into modular roles designed to be executed sequent
 
 * **`runtime`**: Runtime tuning. Extended documentation for the role can be found in the [`roles/runtime/README.md`](roles/runtime/README.md) file.
 * **`network`**: Network configuration. Extended documentation for the role can be found in the [`roles/network/README.md`](roles/network/README.md) file.
-* **`users`**: Users & groups. Extended documentation for the role can be found in the [`roles/users/README.md`](roles/users/README.md) file..
+* **`users`**: Users & groups. Extended documentation for the role can be found in the [`roles/users/README.md`](roles/users/README.md) file.
 
 ### Storage & File Sharing
 
