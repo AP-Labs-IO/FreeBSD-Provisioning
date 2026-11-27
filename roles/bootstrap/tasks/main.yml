@@ -144,7 +144,6 @@
     append: true
     shell: "{{ bootstrap_ansible_user.shell | default('/bin/sh') }}"
     password: "{{ bootstrap_ansible_user.password | ansible.builtin.password_hash(hashtype='sha512', salt=bootstrap_ansible_user.salt) }}"
-    update_password: on_create
   no_log: "{{ bootstrap_sensitive_logging_disabled }}"
   tags: [ansible, user]
 
