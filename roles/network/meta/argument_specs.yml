@@ -1,0 +1,310 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: Network interfaces configuration, routing, and DNS resolution
+    description:
+      - >
+        Configures interface renaming, IPv4/IPv6 and other configurations for base interfaces, VLANs, and C(if_bridge)(4)
+        bridges, default routes, static C(resolv.conf)(5), and TCP socket buffer tunables.
+    options:
+      network_max_socket_buffer_size:
+        type: int
+        default: 16777216
+        description: Maximum socket buffer size in bytes for the C(kern.ipc.maxsockbuf) C(sysctl)(8).
+      network_rtsold_enabled:
+        type: bool
+        default: true
+        description: Enable and start the IPv6 Router Solicitation daemon (C(rtsold)(8)).
+      network_remove_stock_configuration:
+        type: bool
+        default: false
+        description: Remove existing C(ifconfig_*) lines from C(/etc/rc.conf) not matched by O(network_preserve_custom_configurations).
+      network_preserve_custom_configurations:
+        type: str
+        description:
+          - >
+            Regular expression fragment matching C(ifconfig_*) entries in C(/etc/rc.conf) that should be preserved when
+            O(network_remove_stock_configuration) is set to C(true).
+          - >
+            This fragment is first prepended with an C(ifconfig_) clause anchored to the beginning of the string, and then
+            negated with "negative lookahead" which causes the full regular expression to skip all matched lines, thus
+            preserving them.
+          - This option is required when O(network_remove_stock_configuration) is true.
+        example: (igb|vtnet)([0-9]+_name|[0-9]+_[0-9]+)|bridge|.+up
+      network_renamed_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: List of network interfaces to rename.
+        options:
+          src:
+            type: str
+            required: true
+            description: Original interface name.
+            example: igb0
+          dest:
+            type: str
+            required: true
+            description: Desired interface name.
+            example: igb_lan1
+      network_base_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: List of physical or base network interfaces to configure.
+        options:
+          name:
+            type: str
+            required: true
+            description: Interface name.
+            example: igb0
+          mtu:
+            type: int
+            description: MTU for the interface.
+            example: 9000
+          ipv4:
+            type: str
+            description: IPv4 address/CIDR or the C(DHCP) or C(SYNCDHCP) keywords.
+            example: 10.0.0.10/24
+          ipv6:
+            type: str
+            description: IPv6 address or space-separated C(ifconfig)(8) compatible IPv6 keywords/configurations.
+            example: auto_linklocal accept_rtadv
+          opts:
+            type: str
+            description: Additional space-separated C(ifconfig)(8) options.
+            example: -txcsum -rxcsum
+      network_vlan_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: List of 802.1Q VLAN interfaces to create.
+        options:
+          parent:
+            type: str
+            required: true
+            description: Parent interface name hosting a collection of VLANs.
+          vlans:
+            type: list
+            elements: dict
+            required: true
+            description: List of VLAN definitions hosted by O(network_vlan_interfaces[].parent).
+            options:
+              tag:
+                type: int
+                required: true
+                description: 802.1Q VLAN tag ID.
+                example: 10
+              mtu:
+                type: int
+                description: MTU for the interface.
+                example: 9000
+              ipv4:
+                type: str
+                description: IPv4 address/CIDR or the C(DHCP) or C(SYNCDHCP) keywords.
+                example: SYNCDHCP
+              ipv6:
+                type: str
+                description: IPv6 address or space-separated C(ifconfig)(8) compatible IPv6 keywords/configurations.
+                example: fe80::211:d8ff:fe39:292b
+              opts:
+                type: str
+                description: Additional space-separated C(ifconfig)(8) options.
+                example: -vlanhwcsum
+      network_bridge_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: List of C(if_bridge)(4) cloned bridge interfaces to create.
+        options:
+          name:
+            type: str
+            required: true
+            description: Bridge interface name.
+            example: bridge10
+          members:
+            type: list
+            elements: str
+            required: true
+            description: >
+              Ordered list of member interfaces of the bridge. The first such member is configured with STP protocol.
+            example:
+              - igb0.10
+              - tap0
+          mtu:
+            type: int
+            description: MTU for the interface.
+            example: 9000
+          ipv4:
+            type: str
+            description: IPv4 address/CIDR or the C(DHCP) or C(SYNCDHCP) keywords.
+            example: DHCP
+          ipv6:
+            type: str
+            description: IPv6 address or space-separated C(ifconfig)(8) compatible IPv6 keywords/configurations.
+            example: accept_rtadv
+          opts:
+            type: str
+            description: Additional space-separated C(ifconfig)(8) options.
+            example: -tso
+      network_default_route_ipv4:
+        type: str
+        description: IPv4 default gateway address (removed from C(/etc/rc.conf) when omitted).
+        example: 10.0.0.1
+      network_default_route_ipv6:
+        type: str
+        description: IPv6 default gateway address (removed from C(/etc/rc.conf) when omitted).
+        example: fe80::208:74ff:feda:625c%bridge10
+      network_dns_resolver:
+        type: dict
+        description: Static DNS resolver configuration.
+        options:
+          domain:
+            type: str
+            description: Local domain name.
+            example: lan
+          search:
+            type: str
+            description: Space-separated search list for hostname lookups.
+            example: prd.lan lan
+          nameservers:
+            type: list
+            elements: str
+            description: List of DNS nameserver IP addresses.
+            example:
+              - 10.0.0.1
+              - 2606:4700:4700::1111
+          options:
+            type: str
+            description: Space-separated resolver options.
+            example: ndots:2
+      network_bridge_filtering_enabled:
+        type: bool
+        default: false
+        description: >
+          Enable packet filtering on bridge interfaces and bridge members via the C(net.link.bridge.pfil_bridge) & C(net.link.bridge.pfil_member)
+          C(sysctl)(8)'s.
+      network_bridge_filtering_disabled:
+        type: bool
+        description:
+          - Disable packet filtering on bridge interfaces and bridge members via C(sysctl)(8).
+          - "DEPRECATED: Replaced by O(network_bridge_filtering_enabled) for clearer boolean semantics."
+        # The formal deprecated block below is commented out because ansible-lint, as of version 26.11.0, still doesn't
+        # recognize it as a valid member of the argument_specs.$entryPoint.options.$option specification.
+        # deprecated:
+        #   why: Replaced by O(network_bridge_filtering_enabled) for clearer boolean semantics.
+        #   version: 2.0.0
+        #   collection_name: ap_labs.freebsd_provisioning
+        #   alternatives: O(network_bridge_filtering_enabled)
+      network_send_buffer_size:
+        type: int
+        default: 1048576
+        description: Initial TCP send socket buffer size in bytes (C(net.inet.tcp.sendspace) C(sysctl)(8)).
+      network_receive_buffer_size:
+        type: int
+        default: 1048576
+        description: Initial TCP receive socket buffer size in bytes (C(net.inet.tcp.recvspace) C(sysctl)(8)).
+      network_receive_delayed_ack:
+        type: int
+        default: 0
+        description: TCP delayed ACK setting (C(net.inet.tcp.delayed_ack) C(sysctl)(8)).
+      network_connectivity_packages:
+        type: list
+        elements: str
+        default:
+          - net/arping
+          - net/mtr@nox11
+        description: Network diagnostic packages to install.
+    # The required_if attribute below is commented out because ansible-lint, as of version 26.11.0, still doesn't recognize
+    # it as a valid member of the argument_specs.$entryPoint specification.
+    # required_if:
+    #   - [network_remove_stock_configuration, true, [network_preserve_custom_configurations]]
+    examples: |
+
+      # Inventory (e.g. inventory/host_vars/controller.yml):
+      ---
+      network_preserve_custom_configurations: '(igb|vtnet)([0-9]+_name|[0-9]+_[0-9]+)|bridge|.+up'
+
+      network_renamed_interfaces:
+        - src: igb0
+          dest: uplink0
+
+      network_base_interfaces:
+        - name: uplink0
+          ipv4: DHCP
+          opts: -txcsum
+        - name: lagg0
+          ipv4: 192.168.2.10/24
+          ipv6: accept_rtadv
+          mtu: 9000
+
+      network_vlan_interfaces:
+        - parent: igb1
+          vlans:
+            - tag: 10
+              ipv4: 192.168.2.10/24
+              ipv6: accept_rtadv
+              opts: -rxcsum
+            - tag: 20
+              ipv4: SYNCDHCP
+              ipv6: accept_rtadv
+            - tag: 30
+        - parent: igb20
+          vlans:
+            - tag: 40
+
+      network_bridge_interfaces:
+        - name: bridge0
+          members:
+            - igb1.30
+            - tap0
+            - tap1
+          ipv4: 192.168.30.15/24
+          ipv6: accept_rtadv
+        - name: bridge1
+          members:
+            - igb2.40
+            - tap3
+          ipv4: DHCP
+
+      network_default_route_ipv4: 192.168.2.1
+      network_default_route_ipv6: fe80::208:74ff:feda:625c%bridge0
+
+      network_dns_resolver:
+        domain: lan
+        search: prd.lan lan
+        nameservers:
+          - 192.168.2.53
+          - 2606:4700:4700::1111
+        options: edns0
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: controller
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Network
+        hosts: controller
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.network, tags: [network] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/controller.yml --tags bootstrap --tags network playbook.yml

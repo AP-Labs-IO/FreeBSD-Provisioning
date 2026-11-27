@@ -1,0 +1,533 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: OpenZFS pool and datasets management, snapshotting and replication
+    description:
+      - >
+        Imports ZFS data pools, manages encrypted datasets, schedules C(zpool-scrub)(8) jobs, configures C(devd)(8) and
+        capacity alerting, tunes ARC memory limits, and sets up C(zrepl)(8) based snapshotting and replication.
+      - >
+        Given this role's reliance on Apprise for notifications, it is recommended to run it after the ap_labs.freebsd_provisioning.monitoring
+        role, even if a strict dependency on the latter is not declared.
+    options:
+      zfs_sensitive_logging_disabled:
+        type: bool
+        default: true
+        description: Disable output logging for tasks handling sensitive information.
+      zfs_installation_directory:
+        type: str
+        default: libexec
+        description: >
+          Directory within C(user.localbase) where the C(<zfs_namespace>/zfs) tree is created for installation of the role's
+          scripts.
+      zfs_namespace:
+        type: str
+        default: ap-labs
+        description: Organization subdirectory under O(zfs_installation_directory).
+      zfs_data_pools:
+        type: list
+        elements: str
+        default: []
+        description: List of ZFS data pool names to import if not already active.
+        example:
+          - tank
+          - data
+      zfs_encryption_keys_directory:
+        type: path
+        default: /etc/zfs/keys
+        description: Directory where ZFS dataset encryption keys are stored.
+      zfs_encryption_datasets:
+        type: list
+        elements: dict
+        default: []
+        description: List of encrypted ZFS datasets and keys.
+        options:
+          dataset:
+            type: str
+            required: true
+            description: Full ZFS dataset path.
+            example: tank/projects/project-a
+          key:
+            type: str
+            required: true
+            description: Raw encryption key for the dataset.
+      zfs_create_data_pools_mnt_symlinks:
+        type: bool
+        default: false
+        description: >
+          Create convenience symlinks under C(/mnt/<pool>) pointing to each imported data pool's mountpoint.
+      zfs_pools_scrub_schedules:
+        type: list
+        elements: dict
+        default: []
+        description: M(ansible.builtin.cron) schedules for the scrubbing of ZFS pools.
+        options:
+          pool:
+            type: str
+            required: true
+            description: Name of the ZFS pool to scrub.
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+      zfs_pools_capacity_monitoring_schedule:
+        type: dict
+        default:
+          minute: 0
+        description: M(ansible.builtin.cron) schedule for checking ZFS pool capacity thresholds.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+        example:
+          minute: 0
+          hour: 0
+          day: 1
+      zfs_zpool_capacity_thresholds:
+        type: dict
+        default:
+          notice: 70
+          warning: 80
+          critical: 90
+        description: Percentage thresholds at which pool usage triggers Apprise notifications.
+        options:
+          notice:
+            type: int
+            required: true
+            description: Informational usage percentage threshold.
+          warning:
+            type: int
+            required: true
+            description: Warning usage percentage threshold.
+          critical:
+            type: int
+            required: true
+            description: Critical usage percentage threshold.
+        example:
+          notice: 60
+          warning: 70
+          critical: 80
+      zfs_replication_user:
+        type: dict
+        default:
+          name: replicator
+          group: replicator
+        description: User and group account used for C(zrepl)(8) snapshotting & replication.
+        options:
+          name:
+            type: str
+            required: true
+            description: Replication username.
+            example: replicator
+          uid:
+            type: int
+            description: User ID. Defaults to the next available UID if not specified.
+            example: 1001
+          group:
+            type: str
+            required: true
+            description: Primary group name for the replication user.
+            example: replicator
+          gid:
+            type: int
+            description: Group ID. Defaults to the next available GID if not specified.
+            example: 1001
+      zfs_replication_target_host:
+        type: str
+        required: true
+        description:
+          - FQDN or IP address of the C(zrepl)(8) replication target host.
+          - SSH public keys for this host are expected to be found at the C(files/replication/known_hosts) path of the project using this role.
+      zfs_replication_target_port:
+        type: int
+        default: 22
+        description: SSH port on O(zfs_replication_target_host).
+      zfs_snapshotting_schedules:
+        type: list
+        elements: dict
+        default: []
+        description: List of C(zrepl)(8) compliant snapshotting and push replication job definitions.
+        options:
+          name:
+            type: str
+            required: true
+            description: Name of the C(zrepl)(8) job.
+            example: hourly
+          type:
+            type: str
+            default: push
+            description: Type of C(zrepl)(8) job.
+          connect_raw:
+            type: dict
+            description: Raw C(zrepl)(8) compliant C(connect) configuration dictionary.
+          datasets:
+            type: list
+            elements: str
+            required: true
+            description: List of ZFS datasets included in this replication job.
+            example:
+              - tank/projects/project-a
+              - tank/projects/project-b
+          snapshotting:
+            type: str
+            default: periodic
+            description: Snapshotting mode for the job.
+          prefix:
+            type: str
+            description: Snapshot name prefix (defaults to C(<name>_)).
+          interval:
+            type: str
+            required: true
+            description: Periodic snapshotting interval.
+            example: 1h
+          send:
+            type: dict
+            default:
+              send_properties: true
+            description: C(zrepl)(8) send options dictionary.
+            example:
+              encrypted: "true"
+              send_properties: "true"
+          pruning:
+            type: dict
+            required: true
+            description: Sender and receiver snapshot pruning policies.
+            options:
+              sender_raw:
+                type: raw
+                description: Custom C(zrepl)(8) compliant C(keep_sender) pruning policy list/object.
+              sender_grid:
+                type: str
+                description: >
+                  C(zrepl)(8) grid retention expression for sender snapshots (required if C(sender_raw) is omitted).
+                example: 24x1h | 30x1d
+              receiver_raw:
+                type: raw
+                description: Custom C(zrepl)(8) compliant C(keep_receiver) pruning policy list/object.
+              receiver_grid:
+                type: str
+                description: >
+                  C(zrepl)(8) grid retention expression for receiver snapshots (required if C(receiver_raw) is omitted).
+                example: 30x1d
+      zfs_replication_monitoring_schedule:
+        type: dict
+        default:
+          minute: "*/15"
+        description: M(ansible.builtin.cron) schedule for checking C(zrepl)(8) snapshotting and replication health.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+      zfs_vdev_async_write_max_active:
+        type: int
+        default: 5
+        description: >
+          Maximum concurrent asynchronous write I/O operations per vdev (C(vfs.zfs.vdev.async_write_max_active) C(sysctl)(8)).
+      zfs_vdev_async_write_min_active:
+        type: int
+        default: 1
+        description: >
+          Minimum concurrent asynchronous write I/O operations per vdev (C(vfs.zfs.vdev.async_write_min_active) C(sysctl)(8)).
+      zfs_lowmem_callback_period:
+        type: int
+        default: 0
+        description: Low memory callback period (C(vm.lowmem_period) C(sysctl)(8)).
+      zfs_extra_loader_settings:
+        type: list
+        elements: dict
+        default: []
+        description: Extra C(loader)(8) settings to configure via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the loader setting.
+            example: vfs.zfs.sha512_impl
+          value:
+            type: raw
+            required: true
+            description: Value for the loader setting.
+            example: avx2
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the loader setting.
+            example: Set SHA-512 implementation to AVX2 optimized code path
+      zfs_services_memory_allocation:
+        type: float
+        default: 0
+        description: Memory in GiB reserved for hosted services and excluded from ZFS ARC sizing.
+      zfs_host_memory_reservation:
+        type: float
+        default: 0
+        description:
+          - Memory in GiB reserved for general host overhead and excluded from ZFS ARC sizing.
+          - >
+            If this variable and O(zfs_services_memory_allocation) are left at their default values (C(0)), the corresponding
+            C(vfs.zfs.arc.max) & C(vfs.zfs.arc.min) C(sysctl)(8) tunables are left at their corresponding defaults (C(0)
+            in each case), which enables OpenZFS' dynamic ARC management.
+      zfs_arc_min_multiplier:
+        type: float
+        default: 0.25
+        description:
+          - >
+            Fraction (C(0) to C(1)) of computed C(vfs.zfs.arc.max) assigned to C(vfs.zfs.arc.min) when manual ARC sizing
+            is active.
+          - This setting has no effect if both O(zfs_services_memory_allocation) & O(zfs_host_memory_reservation) are C(0).
+      zfs_file_timestamp_precision:
+        type: int
+        default: 3
+        description: File timestamp precision mode (C(vfs.timestamp_precision) C(sysctl)(8)).
+      zfs_extra_kernel_settings:
+        type: list
+        elements: dict
+        default: []
+        description: Extra runtime kernel tunables to set via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the runtime kernel tunable.
+            example: vfs.zfs.arc.grow_retry
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 5
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Wait 5 seconds before retrying ZFS ARC growth
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/nas.yml):
+      ---
+      zfs_data_pools:
+        - tank
+        - data
+      zfs_encryption_datasets:
+        - dataset: tank/projects/project-a
+          key: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            65653663656334356636396431313037343931613932656164353038333833383735313939303436
+            6664613932366161323436326432326664353735653133370a353238666339353833343233633761
+            61323065346637346235323835383336653563333266343962636463643639343138316264336134
+            3134646133656462350a323137313964373537646437373266363063326335363962353561656533
+            6466
+        - dataset: tank/projects/project-b
+          key: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            65653663656334356636396431313037343931613932656164353038333833383735313939303436
+            6664613932366161323436326432326664353735653133370a353238666339353833343233633761
+            61323065346637346235323835383336653563333266343962636463643639343138316264336134
+            3134646133656462350a323137313964373537646437373266363063326335363962353561656533
+            6466
+      zfs_pools_scrub_schedules:
+        - pool: tank
+          minute: 0
+          hour: 3
+          day: 1
+        - pool: data
+          minute: 0
+          hour: 0
+          day: 7
+      zfs_pools_capacity_monitoring_schedule:
+        minute: 30
+      zfs_zpool_capacity_thresholds:
+        notice: 60
+        warning: 70
+        critical: 80
+      zfs_replication_user:
+        name: replicator
+        group: replicator
+      zfs_replication_target_host: backups.example.com
+      zfs_snapshotting_schedules:
+        - name: hourly
+          connect_raw:
+            type: ssh+stdinserver
+            host: replication.example.com
+            port: 22
+            user: replicator
+            identity_file: /home/replicator/.ssh/id_ed25519
+            options:
+              - StrictHostKeyChecking=yes
+          datasets:
+            - tank/projects/project-a
+            - tank/projects/project-b
+          interval: 1h
+          pruning:
+            sender_grid: 24x1h | 30x1d
+            receiver_grid: 30x1d
+        - name: cold-storage
+          datasets:
+            - data/archives
+            - tank/attic
+          prefix: cold_
+          interval: 24h
+          send:
+            encrypted: "true"
+          pruning:
+            sender_grid: 30x1d | 12x1w
+            receiver_grid: 12x1w
+      zfs_replication_monitoring_schedule:
+        minute: "*/5"
+      zfs_extra_loader_settings:
+        - key: vfs.zfs.sha512_impl
+          value: avx2
+          description: Set SHA-512 implementation to AVX2 optimized code path
+        - key: vfs.zfs.deadman.enabled
+          value: 1
+          description: Enable ZFS deadman timer to detect stuck I/O operations
+      zfs_extra_kernel_settings:
+        - key: vfs.zfs.txg.timeout
+          value: 10
+          description: Increase transaction group delta to 10 seconds
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: nas
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Monitoring
+        hosts: nas
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.monitoring, tags: [monitoring] }
+
+      - name: Configure ZFS Services
+        hosts: nas
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.zfs, tags: [zfs] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags monitoring --tags zfs playbook.yml
+
+  zrepl_common:
+    short_description: C(filesystems/zrepl) installation and configuration
+    description:
+      - >
+        Shared task entry point that creates the replication user and group, installs the C(filesystems/zrepl) package,
+        and configures its service.
+      - >
+        Normally, there is no need to call this task entry point directly when configuring the ZFS replication source host,
+        where the C(main) entry point is executed, as the latter includes it automatically.
+    options:
+      zfs_replication_user:
+        type: dict
+        description: >
+          User and group account used for C(zrepl)(8) snapshotting & replication. See O(main:zfs_replication_user) for a
+          detailed description of the available options.
+
+  zrepl_source:
+    short_description: C(filesystems/zrepl) replication source host configuration
+    description:
+      - >
+        Generates the replication SSH keypair, installs target C(known_hosts), creates source datasets, delegates ZFS send
+        permissions, and configures C(monitor-replication) cron alerting.
+      - >
+        Normally, there is no need to call this task entry point directly when configuring the ZFS replication source host,
+        where the C(main) entry point is executed, as the latter includes it automatically.
+    options:
+      zfs_replication_user:
+        type: dict
+        description: >
+          User and group account used for C(zrepl)(8) snapshotting & replication. See O(main:zfs_replication_user) for a
+          detailed explanation.
+      zfs_replication_monitoring_schedule:
+        type: dict
+        description: >
+          Cron schedule dictionary for checking C(zrepl)(8) snapshotting and replication health. See O(main:zfs_replication_monitoring_schedule)
+          for a detailed explanation.
+
+  zrepl_target:
+    short_description: C(filesystems/zrepl) replication target receiver host configuration
+    description:
+      - >
+        Authorizes replication source SSH keys, creates the receiving target ZFS dataset, and delegates ZFS receive permissions.
+    options:
+      zfs_replication_user:
+        type: dict
+        description: >
+          User and group account used for C(zrepl)(8) snapshotting & replication. See O(main:zfs_replication_user) for a
+          detailed explanation.
+      zfs_replication_target_dataset:
+        type: str
+        required: true
+        description: Full ZFS dataset path on the receiver host that stores incoming replicated snapshots.
+    examples: |
+
+      # Inventory (e.g. inventory/host_vars/replication.yml):
+      ---
+      zfs_replication_target_dataset: backups/replication
+
+      # Playbook (e.g. replication.yml):
+      ---
+      - name: Configure ZFS replication targets
+        hosts: replication
+        become: true
+        tasks:
+          - name: Import snapshotting & replication common tasks
+            ansible.builtin.import_role:
+              name: ap_labs.freebsd_provisioning.zfs
+              tasks_from: zrepl_common.yml
+
+          - name: Import snapshotting & replication target tasks
+            ansible.builtin.import_role:
+              name: ap_labs.freebsd_provisioning.zfs
+              tasks_from: zrepl_target.yml
+        tags: [zfs]
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/replication.yml --tags zfs playbook.yml

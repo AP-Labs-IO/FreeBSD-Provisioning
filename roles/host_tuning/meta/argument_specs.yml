@@ -1,0 +1,107 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: Low-level host tuning
+    description:
+      - >
+        Configures CPU C-states, package-level power control, CPU microcode firmware loading, and ATA storage idle/APM/AAM
+        power management via C(camcontrol)(8).
+    options:
+      host_tuning_installation_directory:
+        type: str
+        default: libexec
+        description: >
+          Directory within C(user.localbase) where the C(<host_tuning_namespace>/host_tuning) tree is created for installation
+          of the role's scripts.
+      host_tuning_namespace:
+        type: str
+        default: ap-labs
+        description: Collection's namespace directory under O(host_tuning_installation_directory).
+      host_tuning_performance_cx_lowest:
+        type: str
+        default: Cmax
+        description: >
+          Lowest CPU idle C-state allowed while on AC power, i.e. C(rc.conf)(5)'s C(performance_cx_lowest) setting.
+      host_tuning_economy_cx_lowest:
+        type: str
+        default: Cmax
+        description: >
+          Lowest CPU idle C-state allowed while on battery/economy power, i.e. C(rc.conf)(5)'s C(economy_cx_lowest) setting.
+      host_tuning_cpu_package_level_power_control:
+        type: int
+        default: 0
+        description: >
+          Whether CPU power settings are controlled at the CPU package level or not, according to the C(machdep.hwpstate_pkg_ctrl) C(sysctl)(8).
+      host_tuning_storage_pm_enabled:
+        type: bool
+        default: true
+        description: Enable storage power management script installation and C(rc)(8) service control.
+      host_tuning_storage_pm_ata_devices:
+        type: list
+        elements: dict
+        default: []
+        description: List of ATA storage devices for which to configure power management via C(camcontrol)(8).
+        options:
+          node:
+            type: str
+            required: true
+            description: Device node name.
+            example: ada0
+          idle_seconds:
+            type: int
+            description: >
+              Idle spindown timer in seconds. Defaults to O(host_tuning_storage_pm_ata_devices_idle_seconds) if not specified.
+            example: 10
+          apm_level:
+            type: int
+            description: Advanced Power Management (APM) level (disables APM when omitted).
+            example: 128
+          aam_level:
+            type: raw
+            description: Automatic Acoustic Management (AAM) level integer, or C(skip) to leave unchanged (disables AAM when omitted).
+            example: FEh
+      host_tuning_storage_pm_ata_devices_idle_seconds:
+        type: int
+        default: 0
+        description: Default idle timer in seconds for ATA devices added to O(host_tuning_storage_pm_ata_devices).
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/all.yml):
+      ---
+      host_tuning_storage_pm_ata_devices:
+        - node: ada0
+          idle_seconds: 900
+          apm_level: 128
+        - node: ada1
+          aam_level: skip
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: all
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Tune Host Settings
+        hosts: all
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.host_tuning, tags: [host_tuning] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags host_tuning playbook.yml

@@ -1,0 +1,83 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: Runtime kernel security and tunables
+    description:
+      - >
+        Applies runtime C(sysctl)(8) hardening settings (side-channel mitigations, process visibility restrictions, ASLR,
+        blackhole sockets), PID randomization, C(mac_do)(4) rules, and socket queue tunables.
+    options:
+      runtime_somaxconn_size:
+        type: int
+        default: 2048
+        description: Maximum pending socket connections queue size (C(kern.ipc.soacceptqueue) C(sysctl)(8)).
+      runtime_kq_calloutmax:
+        type: int
+        default: 150000
+        description: Maximum number of callouts allocated for C(kqueue)(2) (C(kern.kq_calloutmax) C(sysctl)(8)).
+      runtime_mac_do_rules:
+        type: str
+        description: >
+          C(mac_do)(4) policy rule string applied to the C(security.mac.do.rules) C(sysctl)(8) when the C(mac_do) kernel
+          module is loaded.
+      runtime_extra_kernel_settings:
+        type: list
+        elements: dict
+        default: []
+        description: Extra runtime kernel tunables to set via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the runtime kernel tunable.
+            example: kern.ipc.somaxconn
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 4096
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Increase the pending socket connection queue size to 4096
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/all.yml):
+      ---
+      runtime_mac_do_rules: gid=0>uid=0,gid=*,+gid=*
+
+      runtime_extra_kernel_settings:
+        - key: kern.ipc.somaxconn
+          value: 4096
+          description: Increase the pending socket connection queue size
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: all
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure runtime state
+        hosts: all
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.runtime, tags: [runtime] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags runtime playbook.yml

@@ -1,0 +1,250 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: Users & groups management, SSH keys, dotfiles, and dma(8) mail forwarding
+    description:
+      - >
+        Creates and configures user accounts, groups, supplementary group memberships, user shell configuration files,
+        SSH authorized keys, C(pw.conf)(5) ID bounds, and C(dma)(8) smarthost mail forwarding.
+    options:
+      users_sensitive_logging_disabled:
+        type: bool
+        default: true
+        description: Disable output logging for tasks handling sensitive information.
+      users_home_prefix:
+        type: path
+        default: /home
+        description: Base directory prefix where user home directories are created by default.
+      users_accounts:
+        type: list
+        elements: dict
+        default: []
+        description: List of user accounts to create and configure.
+        options:
+          name:
+            type: str
+            required: true
+            description: Login username.
+            example: johndoe
+          uid:
+            type: int
+            description: User ID. Defaults to the next available UID if not specified.
+            example: 1001
+          comment:
+            type: str
+            required: true
+            description: Full name / GECOS comment of the account.
+            example: John Doe
+          shell:
+            type: path
+            default: /bin/sh
+            description: Full path of the account's login shell.
+          password:
+            type: str
+            required: true
+            description: Plaintext or vault-encrypted password of the account.
+          salt:
+            type: str
+            required: true
+            description: Plaintext password salt used for the hashing of the account's O(users_accounts[].password).
+            example: random-string-of-characters
+          home:
+            type: path
+            description: >
+              Custom home directory path. Set to C(/nonexistent) for service accounts. Defaults to C(<users_home_prefix>/<name>)
+              if not specified.
+            example: /mnt/data/johndoe
+          key_type:
+            type: str
+            description: SSH public key type matching the C(files/keys/<name>_<key_type>.pub) pattern.
+            example: ed25519
+      users_groups:
+        type: list
+        elements: dict
+        default: []
+        description: List of UNIX groups to create.
+        options:
+          name:
+            type: str
+            required: true
+            description: Group name.
+            example: developers
+          gid:
+            type: int
+            description: Group ID. Defaults to the next available GID if not specified.
+            example: 1001
+      users_extra_group_memberships:
+        type: list
+        elements: dict
+        default: []
+        description: List of supplementary group assignments for users.
+        options:
+          user:
+            type: str
+            required: true
+            description: Target username.
+            example: johndoe
+          groups:
+            type: list
+            elements: str
+            required: true
+            description: List of supplementary groups to append to the user.
+            example:
+              - developers
+              - testers
+      users_shell_config_files:
+        type: list
+        elements: dict
+        default: []
+        description: List of shell configuration files to install for O(users_accounts).
+        options:
+          src:
+            type: str
+            required: true
+            description: Relative path within the project's C(files/shell) directory.
+            example: bash_profile.prod
+          dest:
+            type: str
+            description: >
+              Destination relative filename without the leading dot. Defaults to the O(users_shell_config_files[].src)
+              value if not specified.
+            example: bash_profile.group
+      users_minuid:
+        type: int
+        default: 1000
+        description: Minimum UID for C(pw)(8) (C(minuid) in C(/etc/pw.conf)).
+      users_maxuid:
+        type: int
+        default: 9999
+        description: Maximum UID for C(pw)(8) (C(maxuid) in C(/etc/pw.conf)).
+      users_mingid:
+        type: int
+        default: 1000
+        description: Minimum GID for C(pw)(8) (C(mingid) in C(/etc/pw.conf)).
+      users_maxgid:
+        type: int
+        default: 9999
+        description: Maximum GID for C(pw)(8) (C(maxgid) in C(/etc/pw.conf)).
+      users_mail_forwarding_enabled:
+        type: bool
+        default: true
+        description: Disable C(sendmail)(8) and configure C(dma)(8) for outbound smarthost mail forwarding.
+      users_smarthost_hostname:
+        type: str
+        description: >
+          FQDN of the outbound SMTP smarthost for C(dma)(8) (required when O(users_mail_forwarding_enabled) is true).
+      users_smarthost_port:
+        type: int
+        description: >
+          TCP port of the outbound SMTP smarthost for C(dma)(8) (required when O(users_mail_forwarding_enabled) is true).
+      users_smarthost_username:
+        type: str
+        description: >
+          Authentication username and masquerade address for C(dma)(8) (required when O(users_mail_forwarding_enabled) is
+          true).
+      users_smarthost_password:
+        type: str
+        description: >
+          Authentication password for O(users_smarthost_username) (required when O(users_mail_forwarding_enabled) is true).
+      users_mail_aliases:
+        type: list
+        elements: dict
+        default: []
+        description: List of local mail aliases added to C(/etc/mail/aliases).
+        options:
+          user:
+            type: str
+            required: true
+            description: Local username or alias key.
+            example: johndoe
+          email:
+            type: str
+            required: true
+            description: Destination email address.
+            example: johndoe@example.com
+    # The required_if attribute below is commented out because ansible-lint, as of version 26.11.0, still doesn't recognize
+    # it as a valid member of the argument_specs.$entryPoint specification.
+    # required_if:
+    #   - [users_mail_forwarding_enabled, true, [users_smarthost_hostname, users_smarthost_port, users_smarthost_username, users_smarthost_password]]
+    examples: |
+
+      # Inventory (e.g. inventory/host_vars/nas.yml):
+      ---
+      users_accounts:
+        - name: alice
+          comment: Alice Jones
+          password: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            65653663656334356636396431313037343931613932656164353038333833383735313939303436
+            6664613932366161323436326432326664353735653133370a353238666339353833343233633761
+            61323065346637346235323835383336653563333266343962636463643639343138316264336134
+            3134646133656462350a323137313964373537646437373266363063326335363962353561656533
+            6466
+          salt: replace-with-a-random-password-salt
+        - name: john
+          uid: 1002
+          comment: John Doe
+          password: "{{ john_password }}"
+          salt: replace-with-a-random-password-salt
+          home: /mnt/data/john
+          shell: /usr/local/bin/bash
+          key_type: ed25519
+
+      users_groups:
+        - name: operators
+          gid: 2001
+        - name: nas
+
+      users_extra_group_memberships:
+        - user: alice
+          groups:
+            - nas
+        - user: john
+          groups:
+            - operators
+            - nas
+
+      users_shell_config_files:
+        - src: bash_profile
+        - src: bash_profile.prod
+          dest: bash_profile.group
+
+      users_smarthost_hostname: smtp.example.com
+      users_smarthost_port: 587
+      users_smarthost_username: mail-account
+      users_smarthost_password: "{{ vault_users_smarthost_password }}"
+
+      users_mail_aliases:
+        - user: root
+          email: ops@example.com
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: nas
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Create And Configure Users & Groups
+        hosts: nas
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.users, tags: [users] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags users playbook.yml

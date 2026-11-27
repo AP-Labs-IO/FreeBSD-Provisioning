@@ -1,0 +1,434 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: System and services health monitoring
+    description:
+      - >
+        Configures C(watchdogd)(8), C(smartd)(8), C(collectd)(8), C(blocklistd)(8), C(pf)(4) integration, and Apprise-based
+        alerting scripts for hosts and services health monitoring.
+    options:
+      monitoring_installation_directory:
+        type: str
+        default: libexec
+        description: >
+          Directory within C(user.localbase) where the C(<monitoring_namespace>/monitoring) tree is created for installation
+          of the role's scripts.
+      monitoring_namespace:
+        type: str
+        default: ap-labs
+        description: Collection's namespace directory under O(monitoring_installation_directory).
+      monitoring_watchdogd_flags:
+        type: str
+        default: --pretimeout 10 --pretimeout-action log,printf
+        description: Launch flags for the C(watchdogd)(8) service.
+      monitoring_smartd_poll_interval:
+        type: int
+        default: 300
+        description: Disk polling interval in seconds for C(smartd)(8).
+      monitoring_smartd_alert_recipient:
+        type: str
+        default: root
+        description: Email recipient for C(smartd)(8) alerts.
+      monitoring_smartd_drivedb_update_schedule:
+        type: dict
+        default:
+          special_time: weekly
+        description: M(ansible.builtin.cron) schedule for the C(smartd)(8) C(drivedb) update job.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+        example:
+          day: 15
+      monitoring_nvme_controllers:
+        type: list
+        elements: dict
+        default: []
+        description: List of NVMe controllers to monitor via C(smartd)(8).
+        options:
+          node:
+            type: str
+            required: true
+            description: Device node name of the NVMe controller.
+            example: nvme0
+          info_temp:
+            type: int
+            description: >
+              Informational temperature threshold in Celsius. Defaults to O(monitoring_nvme_info_temp) if not specified.
+            example: 50
+          critic_temp:
+            type: int
+            description: >
+              Critical temperature threshold in Celsius. Defaults to O(monitoring_nvme_critic_temp) if not specified.
+            example: 55
+      monitoring_nvme_info_temp:
+        type: int
+        default: 65
+        description: Default informational temperature threshold in Celsius for NVMe controllers.
+      monitoring_nvme_critic_temp:
+        type: int
+        default: 70
+        description: Default critical temperature threshold in Celsius for NVMe controllers.
+      monitoring_disks:
+        type: list
+        elements: dict
+        default: []
+        description: List of SATA/SAS/virtio disks to monitor via C(smartd)(8).
+        options:
+          node:
+            type: str
+            required: true
+            description: Device node name of the disk.
+            example: ada0
+          info_temp:
+            type: int
+            description: >
+              Informational temperature threshold in Celsius. Defaults to O(monitoring_disk_info_temp) if not specified.
+            example: 35
+          critic_temp:
+            type: int
+            description: >
+              Critical temperature threshold in Celsius. Defaults to O(monitoring_disk_critic_temp) if not specified.
+            example: 40
+      monitoring_disk_info_temp:
+        type: int
+        default: 45
+        description: Default informational temperature threshold in Celsius for disks.
+      monitoring_disk_critic_temp:
+        type: int
+        default: 50
+        description: Default critical temperature threshold in Celsius for disks.
+      monitoring_ipmi_monitoring_schedule:
+        type: dict
+        default:
+          special_time: daily
+        description: M(ansible.builtin.cron) schedule for IPMI SEL capacity and chassis fault checks.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+        example:
+          weekday: 4
+          hour: 6
+      monitoring_collectd_interval:
+        type: int
+        default: 10
+        description: Default C(collectd)(8) metrics collection interval in seconds.
+      monitoring_collectd_socket_path:
+        type: path
+        default: /var/run/collectd-unixsock
+        description: Filesystem path to the C(collectd)(8) UNIX domain socket.
+      monitoring_collectd_socket_group:
+        type: str
+        default: wheel
+        description: Group ownership of the C(collectd)(8) UNIX domain socket.
+      monitoring_collectd_socket_perms:
+        type: str
+        default: "0770"
+        description: File mode permissions of the C(collectd)(8) UNIX domain socket.
+      monitoring_devfs_ruleset_number:
+        type: int
+        default: 10
+        description: C(devfs)(8) ruleset number for unprivileged disk temperature monitoring.
+      monitoring_collectd_ignore_interfaces:
+        type: list
+        elements: str
+        default:
+          - lo0
+          - ipfw0
+          - pflog0
+          - pfsync0
+          - plip0
+          - epair
+          - bridge
+        description: Network interfaces to exclude from C(collectd)(8) interface metrics.
+      monitoring_collectd_ignore_mountpoints:
+        type: list
+        elements: str
+        default:
+          - /usr/src
+          - /usr/ports
+          - /var/run
+        description: Filesystem mountpoints to exclude from C(collectd)(8) disk usage metrics.
+      monitoring_collectd_graphite_host:
+        type: str
+        required: true
+        description: Hostname or IP address of the Graphite server receiving C(collectd)(8) metrics.
+      monitoring_collectd_graphite_port:
+        type: int
+        default: 2003
+        description: TCP port of the O(monitoring_collectd_graphite_host) Graphite server.
+      monitoring_collectd_graphite_prefix:
+        type: str
+        description: Metrics prefix for Graphite. Defaults to the node's first inventory group followed by a dot, or the C(standalone.) literal string.
+        example: database
+      monitoring_alert_targets:
+        type: list
+        elements: dict
+        default: []
+        description: List of Apprise notification targets notifications are sent to.
+        options:
+          url:
+            type: str
+            required: true
+            description: Supported Apprise notification URL.
+            example: mailtos://smtp.example.com:587
+          config:
+            type: dict
+            description: Key-value configuration options for the corresponding Apprise URL.
+            example:
+              user: sender@example.com
+              password: the-password
+          tags:
+            type: list
+            elements: str
+            required: true
+            description: List of Apprise tags routed to this notification target.
+            example:
+              - critical
+              - zfs
+              - reboot
+      monitoring_base_services_monitoring_schedule:
+        type: dict
+        default:
+          minute: "*/5"
+        description: M(ansible.builtin.cron) schedule for checking core monitoring daemons.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+        example:
+          minute: 30
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/all.yml):
+      ---
+      monitoring_smartd_drivedb_update_schedule:
+        special_time: monthly
+      monitoring_nvme_controllers:
+        - node: nvme0
+          info_temp: 50
+          critic_temp: 55
+        - node: nvme1
+          critic_temp: 50
+        - node: nvme2
+      monitoring_disks:
+        - node: ada0
+          info_temp: 30
+          critic_temp: 40
+        - node: ada1
+          info_temp: 35
+        - node: ada2
+      monitoring_ipmi_monitoring_schedule:
+        hour: 0
+        minute: 30
+      monitoring_collectd_graphite_prefix: production.node-01.
+      monitoring_alert_targets:
+        - url: mailtos://smtp.example.com:587
+          config:
+            user: sender@example.com
+            password: !vault |
+              $ANSIBLE_VAULT;1.1;AES256
+              65653663656334356636396431313037343931613932656164353038333833383735313939303436
+              6664613932366161323436326432326664353735653133370a353238666339353833343233633761
+              61323065346637346235323835383336653563333266343962636463643639343138316264336134
+              3134646133656462350a323137313964373537646437373266363063326335363962353561656533
+              6466
+            from: "root@{{ ansible_facts['fqdn'] }}"
+            to: recipient@example.com
+          tags:
+            - operations
+            - critical
+        - url: slack://<workspace_id>/<app_id>/<token>
+          tags:
+            - smartd
+            - zfs
+            - replication
+            - ipmi
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: all
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Monitoring
+        hosts: all
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.monitoring, tags: [monitoring] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags monitoring playbook.yml
+
+  monitoring_jails:
+    short_description: Jails health monitoring
+    description:
+      - Installs the C(monitor-jails) script and cron job to alert when specified jails are not running.
+    options:
+      monitoring_jails:
+        type: str
+        default: ""
+        description: Space-separated list of jail names to monitor.
+        example: jail-name-1 jail-name-2
+      monitoring_jails_monitoring_schedule:
+        type: dict
+        default:
+          minute: "*/5"
+        description: M(ansible.builtin.cron) schedule for checking jail availability.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/jail-hosts.yml):
+      ---
+        monitoring_jails_monitoring_schedule:
+          minute: "*/15"
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: jail-hosts
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Jails Monitoring
+        hosts: jail-hosts
+        become: true
+        tasks:
+          - name: Import jail monitoring tasks
+            ansible.builtin.import_role:
+              name: ap_labs.freebsd_provisioning.monitoring
+              tasks_from: monitoring_jails.yml
+        tags: [monitoring-jails, never]
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/jail-hosts.yml --tags monitoring-jails playbook.yml
+
+  monitoring_extra_services:
+    short_description: Extra services health monitoring
+    description:
+      - Installs the C(monitor-extra-services) script and cron job to alert when specified services are not running.
+    options:
+      monitoring_extra_services:
+        type: str
+        default: ""
+        description: Space-separated list of additional C(rc)(8) service names to monitor.
+        example: influxd
+      monitoring_extra_services_monitoring_schedule:
+        type: dict
+        default:
+          minute: "*/5"
+        description: M(ansible.builtin.cron) schedule for checking extra services availability.
+        options:
+          minute:
+            type: str
+            description: Minute specification.
+          hour:
+            type: str
+            description: Hour specification.
+          day:
+            type: str
+            description: Day-of-the-month specification.
+          weekday:
+            type: str
+            description: Day-of-the-week specification.
+          special_time:
+            type: str
+            description: Special time specification.
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/database.yml):
+      ---
+      monitoring_extra_services_monitoring_schedule:
+        minute: "*/15"
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: database
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Extra Services Monitoring
+        hosts: database
+        become: true
+        tasks:
+          - name: Import extra services monitoring tasks
+            ansible.builtin.import_role:
+              name: ap_labs.freebsd_provisioning.monitoring
+              tasks_from: monitoring_extra_services.yml
+        tags: [monitoring-extra-services, never]
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/database.yml --tags monitoring-extra-services playbook.yml
