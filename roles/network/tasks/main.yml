@@ -268,11 +268,11 @@
     value: "{{ item.value }}"
   loop:
     - key: net.link.bridge.pfil_bridge
-      value: 0
-      description: Prevent packet filtering on bridge interfaces
+      value: "{{ pfil_value }}"
+      description: Control packet filtering on bridge interfaces
     - key: net.link.bridge.pfil_member
-      value: 0
-      description: Prevent packet filtering on interfaces members of a bridge
+      value: "{{ pfil_value }}"
+      description: Control packet filtering on interfaces members of a bridge
     - key: net.inet.tcp.sendspace
       value: "{{ network_send_buffer_size }}"
       description: Initial send socket buffer size
@@ -284,7 +284,12 @@
       description: TCP ACK delay
   loop_control:
     label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
-  when: network_bridge_filtering_disabled
+  vars:
+    effective_bridge_filtering: >-
+      {{ (not (network_bridge_filtering_disabled | bool))
+          if network_bridge_filtering_disabled is defined
+          else (network_bridge_filtering_enabled | bool) }}
+    pfil_value: "{{ effective_bridge_filtering | ternary(1, 0) }}"
   tags: [runtime, config]
 
 - name: Install packages

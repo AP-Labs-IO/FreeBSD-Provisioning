@@ -23,8 +23,7 @@ network_base_interfaces: []
 network_vlan_interfaces: []
 network_bridge_interfaces: []
 
-network_bridge_filtering_disabled: true
-
+network_bridge_filtering_enabled: false
 network_send_buffer_size: 1048576
 network_receive_buffer_size: 1048576
 network_receive_delayed_ack: 0
