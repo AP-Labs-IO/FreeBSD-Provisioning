@@ -36,7 +36,7 @@ Installs Python, configures SSH hardening, creates the designated Ansible admini
     * `password`: `ansible-vault` encrypted password for the administrator.
     * `salt`: Password salt in plain-text form.
     * `key_type`: Optional SSH key type.
-* SSH key for each administrator user, located at a  `files/keys/{{ name }}_{{ type }}.pub` path that matches each administrator's `name` & `key_type` attributes.
+* SSH key for the Ansible administrator user, located at a  `files/keys/{{ bootstrap_ansible_user.name }}_{{ bootstrap_ansible_user.type }}.pub` path.
 
 ## Example Ansible Configuration
 
