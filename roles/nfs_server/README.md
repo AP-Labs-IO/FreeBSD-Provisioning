@@ -14,55 +14,64 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 
 ## Role Variables
 
-| Variable                          | Default value      | Description                                                                                       |
-|-----------------------------------|--------------------|---------------------------------------------------------------------------------------------------|
-| nfs_server_fha_write_locality     | 0                  | Enable FHA write locality, according to `sysctl vfs.nfsd.fha.write`.                              |
-| nfs_server_extra_loader_settings  | []                 | See `nfs_server_extra_loader_settings` below.                                                     |
-| nfs_server_nfsd_flags             | -t                 | `nfsd(8)` flags.                                                                                  |
-| nfs_server_exports_file_path      | nfs_server/exports | Path within the project's `files` directory to the `exports(5)` file to install.                  |
-| nfs_server_extra_kernel_settings  | []                 | See `nfs_server_extra_kernel_settings` below.                                                     |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-## Dependencies
+NFSv4-only server with numeric owner mapping and TCP transport.
 
-* Global variables provided by the consumer of the role:
-  * `nfs_server_extra_loader_settings`: List of dictionaries of extra `loader(8)` settings to configure, with attributes:
-    * `key`: Name of the loader setting to set via `sysctl(8)`.
-    * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
-    * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
-  * `nfs_server_extra_kernel_settings`: List of dictionaries of extra kernel runtime settings to configure via `sysctl(8)`, with attributes:
-    * `key`: Name of the runtime kernel tunable to set via `sysctl(8)`.
-    * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
-    * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `nfs_server_fha_write_locality` | `int` | no | `0` | Enable or disable File Handle Affinity (FHA) write locality (`vfs.nfsd.fha.write` `sysctl`(8)). |
+| `nfs_server_extra_loader_settings[]` | `list` of `dict` | no | `[]` | Extra `loader`(8) settings to configure via `sysctl`(8). |
+| `nfs_server_extra_loader_settings[].key` | `str` | **yes** | — | Name of the loader setting. |
+| `nfs_server_extra_loader_settings[].value` | `raw` | **yes** | — | Value for the loader setting. |
+| `nfs_server_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
+| `nfs_server_nfsd_flags` | `str` | no | `-t` | Base command-line flags passed to `nfsd`(8). The --maxthreads option is automatically appended to `nfs_server_nfsd_flags` with a value computed by the expression 32*{{ ansible_facts['processor_count'] }}. |
+| `nfs_server_exports_file_path` | `path` | no | `nfs_server/exports` | Path within the project's `files` directory to the `exports`(5) file to install. |
+| `nfs_server_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `nfs_server_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `nfs_server_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `nfs_server_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 
-## Example Ansible Configuration
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-## Example Playbook
+#### Example Usage
 
 ```yaml
+# Inventory (e.g. inventory/host_vars/nfs-server.yml):
+---
+nfs_server_extra_loader_settings:
+  - key: kern.ipc.nmbclusters
+    value: 65536
+    description: Set the number of network mbuf clusters
+
+nfs_server_extra_kernel_settings:
+  - key: vfs.nfsd.enable_stringtouid
+    value: 1
+    description: Use numeric owner names
+
+# Playbook (e.g. playbook.yml):
 ---
 - name: Bootstrap Nodes
-  hosts: all
-  become: false
+  hosts: nfs-server
   gather_facts: false
   vars: { ansible_user: root }
   roles:
     - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
 
 - name: Configure NFSv4 Server
-  hosts: all:!replication
+  hosts: nfs-server
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.nfs_server, tags: [nfs_server] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/nfs-server.yml --tags bootstrap --tags nfs_server playbook.yml
 ```
 
-## Execution
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags nfs_server playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.nfs_server
 ```
+<!-- END_ANSIBLE_DOCS -->

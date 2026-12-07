@@ -8,59 +8,77 @@ Installs Python, configures SSH hardening, creates the designated Ansible admini
 
 ## Role Variables
 
-| Variable                             | Default value                              | Description                                                                      |
-|--------------------------------------|--------------------------------------------|----------------------------------------------------------------------------------|
-| bootstrap_sensitive_logging_disabled | true                                       | Boolean that dictates whether task output considered sensitive is logged or not. |
-| bootstrap_use_latest_pkg_repository  | true                                       | Install core packages from the "latest" ports repository.                        |
-| bootstrap_core_packages              | See `bootstrap_core_packages` below.       | See `bootstrap_core_packages` below.                                             |
-| bootstrap_toor_shell                 | {{ ansible_facts['localbase'] }}/bin/bash  | toor's shell.                                                                    |
-| bootstrap_shell_config_files         | []                                         | See `bootstrap_shell_config_files` below.                                        |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
+
+Host bootstrapping for SSH key based Ansible management.
+
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `bootstrap_sensitive_logging_disabled` | `bool` | no | `true` | Disable output logging for tasks handling sensitive information. |
+| `bootstrap_use_latest_pkg_repository` | `bool` | no | `true` | Use the "latest" ports pkg repository. |
+| `bootstrap_core_packages` | `list` of `str` | no | `["shells/bash", "shells/bash-completion", "shells/bash-completion-freebsd", "shells/bash-completion-zfs"]` | List of core packages to install during node bootstrapping. |
+| `bootstrap_toor_shell` | `str` | no | — | Login shell for the `toor` user (defaults to `{{ ansible_facts['localbase'] }}/bin/bash`). |
+| `bootstrap_shell_config_files[]` | `list` of `dict` | no | `[]` | List of shell configuration files to install for the root account. |
+| `bootstrap_shell_config_files[].src` | `str` | **yes** | — | Relative path within the project's `files/shell` directory. |
+| `bootstrap_shell_config_files[].dest` | `str` | no | — | Destination relative filename without the leading dot. Defaults to the `bootstrap_shell_config_files[].src` value if not specified. |
+| `bootstrap_ansible_user` | `dict` | **yes** | — | Dictionary defining the primary Ansible administrator user account. |
+| `bootstrap_ansible_user.name` | `str` | **yes** | — | Username of the account. |
+| `bootstrap_ansible_user.uid` | `int` | no | — | User ID. Defaults to the next available UID if not specified. |
+| `bootstrap_ansible_user.comment` | `str` | **yes** | — | Full name / GECOS comment of the account. |
+| `bootstrap_ansible_user.shell` | `path` | no | `/bin/sh` | Full path of the account's login shell. |
+| `bootstrap_ansible_user.password` | `str` | **yes** | — | Plaintext or vault-encrypted password of the account. |
+| `bootstrap_ansible_user.salt` | `str` | **yes** | — | Plaintext password salt used for the hashing of the account's `bootstrap_ansible_user.password`. |
+| `bootstrap_ansible_user.key_type` | `str` | **yes** | — | SSH public key type matching the `files/keys/<name>_<key_type>.pub` pattern. |
+
+#### Example Usage
+
+```yaml
+# Inventory (e.g. inventory/group_vars/all.yml):
+---
+bootstrap_ansible_user:
+  name: ansible
+  uid: 1001
+  comment: Ansible Administrator
+  shell: /usr/local/bin/bash
+  password: !vault |
+    $ANSIBLE_VAULT;1.1;AES256
+    65653663656334356636396431313037343931613932656164353038333833383735313939303436
+    6664613932366161323436326432326664353735653133370a353238666339353833343233633761
+    61323065346637346235323835383336653563333266343962636463643639343138316264336134
+    3134646133656462350a323137313964373537646437373266363063326335363962353561656533
+    6466
+  salt: replace-with-a-random-password-salt
+  key_type: ed25519
+
+bootstrap_shell_config_files:
+  - src: bash_profile
+  - src: bash_profile.prod
+    dest: bash_profile.group
+
+# Playbook (e.g. playbook.yml):
+---
+- name: Bootstrap Nodes
+  hosts: all
+  gather_facts: false
+  vars: { ansible_user: root }
+  roles:
+    - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap playbook.yml
+```
+
+### CLI Reference
+
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
+
+```sh
+ansible-doc -t role ap_labs.freebsd_provisioning.bootstrap
+```
+<!-- END_ANSIBLE_DOCS -->
 
 ## Dependencies
 
 * SSH key of type `ed25519` located at the the top-level `files/keys/root_ed25519.pub` path.
-* Global variables provided by the consumer of the role:
-  * `bootstrap_core_packages`: List of "core" packages to install early, including the chosen shell for the `toor` user. Default:
-    * `shells/bash`
-    * `shells/bash-completion`
-    * `shells/bash-completion-freebsd`
-    * `shells/bash-completion-zfs`
-  * `bootstrap_shell_config_files`: List of dictionaries of shell configuration files to install for the root user, with attributes:
-    * `src`: Path of the shell configuration file within the project's `files/shell` directory.
-    * `dest`: Optional destination path of the shell configuration file within the target user's home directory, not including the leading `.`. Defaults to the corresponding `src` attribute of omitted.
-  * `bootstrap_ansible_user`: Dictionary with attributes:
-    * `name`: The administrator's username.
-    * `uid`: Optional UID of the administrator, defaulting to the next available `uid`.
-    * `comment`: The administrator's full name.
-    * `shell`: Full path to the chosen administrator's shell.
-    * `password`: `ansible-vault` encrypted password for the administrator.
-    * `salt`: Password salt in plain-text form.
-    * `key_type`: Optional SSH key type.
 * SSH key for the Ansible administrator user, located at a  `files/keys/{{ bootstrap_ansible_user.name }}_{{ bootstrap_ansible_user.type }}.pub` path.
-
-## Example Ansible Configuration
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-## Example Playbook
-
-```yaml
-- name: Bootstrap Nodes
-  hosts: all
-  become: false
-  gather_facts: false
-  vars: { ansible_user: root }
-  roles:
-    - { role: bootstrap, tags: [bootstrap] }
-```
-
-## Execution
-
-Run the orchestration playbook against your target inventory environment:
-
-```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap playbook.yml
-```

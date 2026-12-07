@@ -14,43 +14,58 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 
 ## Role Variables
 
-| Variable                   | Default value     | Description                                |
-|----------------------------|-------------------|--------------------------------------------|
-| boot_kernel_modules        | []                | See `boot_kernel_modules` below.           |
-| boot_extra_loader_settings | []                | See `boot_extra_loader_settings` below.    |
-| boot_extra_rc_settings     | []                | See `boot_extra_rc_settings` below.        |
-| boot_moused_enabled        | true              | Boolean toggle to enable the mouse daemon. |
-| boot_efi_partition         | /dev/gpt/efiboot0 | EFI partition.                             |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-## Dependencies
+Loader and early `rc`(8) configurations.
 
-* Global variables provided by the consumer of the role:
-  * `boot_kernel_modules`: List of strings with the names of the kernel modules to load.
-  * `boot_extra_loader_settings`: List of dictionaries of extra `loader(8)` settings to configure, with attributes:
-    * `key`: Name of the loader setting to set via `sysctl(8)`.
-    * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
-    * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
-  * `boot_keymap`: Desired keyboard map.
-  * `boot_timezone`: Desired timezone.
-  * `boot_extra_rc_settings`: List of dictionaries of early `rc.conf(5)` settings to configure via `sysrc(8)`, with attributes:
-    * `key`: Name of the `rc.conf(5)` setting.
-    * `value`: Desired value for the corresponding `key`.
-  * `boot_swap_devices`: List of strings, each expected to point to the full path of a swap device to activate.
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `boot_kernel_modules` | `list` of `str` | no | `[]` | List of kernel modules to load at boot. |
+| `boot_extra_loader_settings[]` | `list` of `dict` | no | `[]` | Extra `loader`(8) settings to configure via `sysctl`(8). |
+| `boot_extra_loader_settings[].key` | `str` | **yes** | — | Name of the loader setting. |
+| `boot_extra_loader_settings[].value` | `raw` | **yes** | — | Value for the loader setting. |
+| `boot_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
+| `boot_keymap` | `str` | **yes** | — | Desired system console keymap. |
+| `boot_timezone` | `str` | **yes** | — | Desired system timezone. |
+| `boot_extra_rc_settings[]` | `list` of `dict` | no | `[]` | Extra early `rc.conf`(5) settings that require a reboot. |
+| `boot_extra_rc_settings[].key` | `str` | **yes** | — | Name of the `rc.conf`(5) setting. |
+| `boot_extra_rc_settings[].value` | `raw` | **yes** | — | Desired value for the setting. |
+| `boot_extra_rc_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the `rc.conf`(5) setting. |
+| `boot_moused_enabled` | `bool` | no | `true` | Enable and start the console mouse daemon (`moused`(8)). |
+| `boot_efi_partition` | `path` | no | `/dev/gpt/efiboot0` | Device path of the EFI system partition mounted at `/boot/efi`. |
+| `boot_swap_devices` | `list` of `path` | no | — | List of full device paths to activate as swap (replaces stock swap devices when defined). |
 
-## Example Ansible Configuration
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-## Example Playbook
+#### Example Usage
 
 ```yaml
+# Inventory (e.g. inventory/group_vars/all.yml):
+---
+boot_kernel_modules:
+  - zfs
+  - crypto
+  - cryptodev
+  - aesni
+  - mac_do
+boot_extra_loader_settings:
+  - key: autoboot_delay
+    value: 2
+    description: Set boot delay to 2 seconds
+  - key: security.bsd.allow_destructive_dtrace
+    value: 0
+    description: Disallow destructive DTrace
+boot_extra_rc_settings:
+  - key: zfs_enable
+    value: "YES"
+    description: Enable ZFS
+  - key: ntpd_sync_on_start
+    value: "YES"
+    description: Synchronize time on boot
+
+# Playbook (e.g. playbook.yml):
 ---
 - name: Bootstrap Nodes
   hosts: all
-  become: false
   gather_facts: false
   vars: { ansible_user: root }
   roles:
@@ -58,14 +73,19 @@ become = true
 
 - name: Configure Early Boot Environment
   hosts: all
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.boot, tags: [boot] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags boot playbook.yml
 ```
 
-## Execution
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags boot playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.boot
 ```
+<!-- END_ANSIBLE_DOCS -->

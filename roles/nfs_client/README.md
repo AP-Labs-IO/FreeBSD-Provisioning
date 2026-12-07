@@ -14,54 +14,72 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 
 ## Role Variables
 
-| Variable                         | Default value | Description                                                                  |
-|----------------------------------|---------------|------------------------------------------------------------------------------|
-| nfs_client_access_cache          | 5             | NFS access results caching, according to `nfs_access_cache` in `rc.conf(5)`. |
-| nfs_client_bufpackets            | 64            | Value of the `nfs_bufpackets` `rc.conf(5)` setting.                          |
-| nfs_client_extra_kernel_settings | []            | See `nfs_client_extra_kernel_settings` below.                                |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-## Dependencies
+NFS client & shares.
 
-* Global variables provided by the consumer of the role:
-  * `nfs_client_shares`: List of dictionaries of NFS shares to mount, with attributes:
-    * `host`: Host that exports the target NFS share.
-    * `src`: Path of the target NFS share within the host that exports it.
-    * `path`: Path where the target NFS share should be mounted on the client.
-    * `opts`: Mount options for the target NFS share.
-  * `nfs_client_extra_kernel_settings`: List of dictionaries of extra kernel runtime settings to configure via `sysctl(8)`, with attributes:
-    * `key`: Name of the runtime kernel tunable to set via `sysctl(8)`.
-    * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
-    * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `nfs_client_access_cache` | `int` | no | `5` | NFS access results cache timeout in seconds (`nfs_access_cache` `rc.conf`(5) setting). |
+| `nfs_client_bufpackets` | `int` | no | `64` | NFS client buffer packets setting (`nfs_bufpackets` `rc.conf`(5) setting). |
+| `nfs_client_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `nfs_client_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `nfs_client_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `nfs_client_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
+| `nfs_client_shares[]` | `list` of `dict` | **yes** | — | List of NFS shares to mount via `/etc/fstab`. |
+| `nfs_client_shares[].host` | `str` | **yes** | — | Hostname or IP address of the NFS server. |
+| `nfs_client_shares[].src` | `path` | **yes** | — | Exported path of the NFS share. |
+| `nfs_client_shares[].path` | `path` | **yes** | — | Local mountpoint path for the NFS share. |
+| `nfs_client_shares[].opts` | `str` | **yes** | — | Mount options string. |
 
-## Example Ansible Configuration
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-## Example Playbook
+#### Example Usage
 
 ```yaml
+# Inventory (e.g. inventory/group_vars/jail-hosts.yml):
+---
+nfs_client_extra_kernel_settings:
+  - key: vfs.nfs.debuglevel
+    value: 1
+    description: Set NFS debug level to 1
+  - key: vfs.nfs.commit_on_close
+    value: 1
+    description: Enable write and commit on close
+
+nfs_client_shares:
+  - host: nfs-server.lan
+    src: /exports/project-a
+    path: /mnt/projects-a
+    opts: rw,nfsv4
+  - host: nfs-server.lan
+    src: /exports/project-b
+    path: /mnt/project-b
+    opts: ro,nfsv4
+
+# Playbook (e.g. playbook.yml):
 ---
 - name: Bootstrap Nodes
-  hosts: all
-  become: false
+  hosts: jail-hosts
   gather_facts: false
   vars: { ansible_user: root }
   roles:
     - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
 
-- name: Configure NFS shares
-  hosts: all
+- name: Configure NFS Client
+  hosts: jail-hosts
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.nfs_client, tags: [nfs_client] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/jail-hosts.yml --tags bootstrap --tags nfs_client playbook.yml
 ```
 
-## Execution
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags nfs_client playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.nfs_client
 ```
+<!-- END_ANSIBLE_DOCS -->

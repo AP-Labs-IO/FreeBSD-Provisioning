@@ -14,44 +14,42 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 
 ## Role Variables
 
-| Variable                                        | Default value | Description                                                                                                                                                   |
-|-------------------------------------------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| host_tuning_installation_directory              | libexec       | Installation directory.                                                                                                                                       |
-| host_tuning_namespace                           | ap-labs       | Installation subdirectory.                                                                                                                                    |
-| host_tuning_performance_cx_lowest               | Cmax          | CPU AC power idle state.                                                                                                                                      |
-| host_tuning_economy_cx_lowest                   | Cmax          | CPU non-AC power idle state.                                                                                                                                  |
-| host_tuning_cpu_package_level_power_control     | 0             | Whether CPU power settings are controlled at the CPU package level or not, according to the `machdep.hwpstate_pkg_ctrl` `sysctl(8)`.                          |
-| host_tuning_storage_pm_enabled                  | true          | Whether storage devices power management should be configured.                                                                                                |
-| host_tuning_storage_pm_ata_devices              | []            | See `host_tuning_storage_pm_ata_devices` below.                                                                                                               |
-| host_tuning_storage_pm_ata_devices_idle_seconds | 0             | Default idle seconds for storage devices in `host_tuning_storage_pm_ata_devices` that don't customize their own idle parameter, according to `camcontrol(8)`. |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-As a first step, the role queries the target node's "local base", i.e. the result of `sysctl -n user.localbase`, and uses that plus the `host_tuning_installation_directory` & `host_tuning_namespace` variables above, and the role's name, to construct the full path where scripts will be installed.
+Low-level host tuning.
 
-In a default setup, this construction results in an installation path of `/usr/local/libexec/ap-labs/host_tuning`.
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `host_tuning_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<host_tuning_namespace>/host_tuning` tree is created for installation of the role's scripts. |
+| `host_tuning_namespace` | `str` | no | `ap-labs` | Collection's namespace directory under `host_tuning_installation_directory`. |
+| `host_tuning_performance_cx_lowest` | `str` | no | `Cmax` | Lowest CPU idle C-state allowed while on AC power, i.e. `rc.conf`(5)'s `performance_cx_lowest` setting. |
+| `host_tuning_economy_cx_lowest` | `str` | no | `Cmax` | Lowest CPU idle C-state allowed while on battery/economy power, i.e. `rc.conf`(5)'s `economy_cx_lowest` setting. |
+| `host_tuning_cpu_package_level_power_control` | `int` | no | `0` | Whether CPU power settings are controlled at the CPU package level or not, according to the `machdep.hwpstate_pkg_ctrl` `sysctl`(8). |
+| `host_tuning_storage_pm_enabled` | `bool` | no | `true` | Enable storage power management script installation and `rc`(8) service control. |
+| `host_tuning_storage_pm_ata_devices[]` | `list` of `dict` | no | `[]` | List of ATA storage devices for which to configure power management via `camcontrol`(8). |
+| `host_tuning_storage_pm_ata_devices[].node` | `str` | **yes** | — | Device node name. |
+| `host_tuning_storage_pm_ata_devices[].idle_seconds` | `int` | no | — | Idle spindown timer in seconds. Defaults to `host_tuning_storage_pm_ata_devices_idle_seconds` if not specified. |
+| `host_tuning_storage_pm_ata_devices[].apm_level` | `int` | no | — | Advanced Power Management (APM) level (disables APM when omitted). |
+| `host_tuning_storage_pm_ata_devices[].aam_level` | `raw` | no | — | Automatic Acoustic Management (AAM) level integer, or `skip` to leave unchanged (disables AAM when omitted). |
+| `host_tuning_storage_pm_ata_devices_idle_seconds` | `int` | no | `0` | Default idle timer in seconds for ATA devices added to `host_tuning_storage_pm_ata_devices`. |
 
-## Dependencies
-
-* Global variables provided by the consumer of the role:
-  * `host_tuning_storage_pm_ata_devices`: Array of dictionaries describing the ATA storage devices for which power management is desired, with attributes:
-    * `node`: String listing the node name of the target disk to configure, e.g. `ada0`.
-    * `idle_seconds`: Optional integer after which the corresponding ATA device should be put into idle state, according to `camcontrol(8)`. Defaults to the value of `host_tuning_storage_pm_ata_devices_idle_seconds` if missing.
-    * `apm_level`: Optional integer for the corresponding device's `apm`, i.e. "Advanced Power Management" level, according to `camcontrol(8)`, defaulting to a disabled `apm` when missing.
-    * `aam_level`: Optional integer for the corresponding device's `aam`, i.e. "Automatic Acoustic Managemet" level, according to `camcontrol(8)`, defaulting to a disabled `aam` when missing. The special string value of `skip` fully skips attempting to set the `aam` to any value for a device that may not support the feature.
-
-## Example Ansible Configuration
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-## Example Playbook
+#### Example Usage
 
 ```yaml
+# Inventory (e.g. inventory/group_vars/all.yml):
+---
+host_tuning_storage_pm_ata_devices:
+  - node: ada0
+    idle_seconds: 900
+    apm_level: 128
+  - node: ada1
+    aam_level: skip
+
+# Playbook (e.g. playbook.yml):
 ---
 - name: Bootstrap Nodes
   hosts: all
-  become: false
   gather_facts: false
   vars: { ansible_user: root }
   roles:
@@ -59,14 +57,19 @@ become = true
 
 - name: Tune Host Settings
   hosts: all
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.host_tuning, tags: [host_tuning] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags host_tuning playbook.yml
 ```
 
-## Execution
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags host_tuning playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.host_tuning
 ```
+<!-- END_ANSIBLE_DOCS -->

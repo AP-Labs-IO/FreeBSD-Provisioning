@@ -16,50 +16,60 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 
 ## Role Variables
 
-| Variable                             | Default value | Description                                                                      |
-|--------------------------------------|---------------|----------------------------------------------------------------------------------|
-| vm_bhyve_passthrough_devices         | []            | See `vm_bhyve_passthrough_devices` below.                                        |
-| vm_bhyve_host_checks_disabled        | false         | Instruct the `vm(8)` tool to bypass system support checks.                       |
-| vm_bhyve_startup_vms                 | []            | See `vm_bhyve_startup_vms` below.                                                |
-| vm_bhyve_startup_delay               | 5             | Delay in seconds between each VM to autostart.                                   |
-| vm_bhyve_host_shutdown_soft_timeout  | 180           | Host shutdown soft timeout, according to `rc(8)`'s `rcshutdown_timeout` tunable. |
-| vm_bhyve_host_shutdown_hard_timeout  | 240           | Host shutdown hard timeout, according to `sysctl kern.init_shutdown_timeout`.    |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-## Dependencies
+`vm-bhyve` based virtual machine hosting.
 
-* Global variables provided by the consumer of the role:
-  * `vm_bhyve_passthrough_devices`: List of PCI devices to reserve for PCI passthrough via the `pptdevs` `loader.conf(5)` variable, in standard `bus/slot/function` notation.
-  * `vm_bhyve_startup_vms`: List of VMs to autostart up on system boot.
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `vm_bhyve_passthrough_devices` | `list` of `str` | no | `[]` | List of PCI devices reserved for passthrough via the `loader.conf`(5) `pptdevs` variable, in `bus/slot/function` notation, as shown by `pciconf -lv`. |
+| `vm_bhyve_host_checks_disabled` | `bool` | no | `false` | Instruct `vm`(8) to bypass hardware virtualization support checks (`vm_disable_host_checks`). |
+| `vm_bhyve_dataset` | `str` | **yes** | — | ZFS dataset name used by `vm-bhyve` to store VM configurations, disk images, and ISOs. |
+| `vm_bhyve_startup_vms` | `list` of `str` | no | `[]` | Ordered list of virtual machine names to start automatically at boot (`vm_list`). |
+| `vm_bhyve_startup_delay` | `int` | no | `10` | Delay in seconds between starting each VM in `vm_bhyve_startup_vms` (`vm_delay`). |
+| `vm_bhyve_host_shutdown_soft_timeout` | `int` | no | `180` | Host graceful shutdown timeout in seconds (`rcshutdown_timeout` `rc.conf`(5) setting). |
+| `vm_bhyve_host_shutdown_hard_timeout` | `int` | no | `240` | Kernel forced shutdown timeout in seconds (`kern.init_shutdown_timeout` `sysctl`(8) setting). |
 
-## Example Ansible Configuration
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-## Example Playbook
+#### Example Usage
 
 ```yaml
+# Inventory (e.g. inventory/host_vars/hypervisor.yml):
+---
+vm_bhyve_passthrough_devices:
+  - 2/0/0
+  - 3/0/0
+
+vm_bhyve_dataset: tank/vms
+
+vm_bhyve_startup_vms:
+  - jails-host-1
+  - linux-vm-1
+
+# Playbook (e.g. playbook.yml):
 ---
 - name: Bootstrap Nodes
-  hosts: all
-  become: false
+  hosts: hypervisor
   gather_facts: false
   vars: { ansible_user: root }
   roles:
     - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
 
 - name: Configure vm-bhyve
-  hosts: all
+  hosts: hypervisor
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.vm_bhyve, tags: [vm_bhyve] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/hypervisor.yml --tags bootstrap --tags vm_bhyve playbook.yml
 ```
 
-## Execution
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags vm_bhyve playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.vm_bhyve
 ```
+<!-- END_ANSIBLE_DOCS -->
