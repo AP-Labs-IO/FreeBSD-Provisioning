@@ -1,10 +1,8 @@
-Bastille
-========
+# Bastille
 
 Installs and configures the [Bastille](https://bastillebsd.org/projects/bastille/) jail manager, including ZFS integration, release bootstrapping, and a create-jail helper script.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                    | Default value                              | Description                                                    |
 |-----------------------------|--------------------------------------------|----------------------------------------------------------------|
@@ -27,23 +24,20 @@ Role Variables
 | bastille_default_ip_options | DHCP SLAAC                                 | IP options used by default when deploying Bastille jails.      |
 | bastille_ops_path           | /root                                      | Path where the Bastille "operations" tree is created.          |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `bastille_releases`: List of strings with the names of the FreeBSD releases that Bastille should bootstrap.
   * `bastille_templates_repository`: URL of the Bastille templates Git repository used by the jail creation helper script.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -61,14 +55,15 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.bastille, tags: [bastille] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 
 ```sh
 ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags bastille playbook.yml
 ```
+
+## Notes
 
 Included is a simple helper script that aims to simplify the process of creating clone jails that potentially use dashes in their names, which the `/usr/share/examples/jails/jib` script employed by Bastille when first creating a jail does not allow.
 

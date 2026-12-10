@@ -1,10 +1,8 @@
-Boot
-====
+# Boot
 
 Configures boot-time settings such as kernel modules, loader settings, early `rc(8)` settings, keymap, timezone, EFI mountpoint, and swap devices, as documented by `loader(8)`, `loader.conf(5)`, `rc(8)`, & `rc.conf(5)`.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                   | Default value     | Description                                |
 |----------------------------|-------------------|--------------------------------------------|
@@ -25,8 +22,7 @@ Role Variables
 | boot_moused_enabled        | true              | Boolean toggle to enable the mouse daemon. |
 | boot_efi_partition         | /dev/gpt/efiboot0 | EFI partition.                             |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `boot_kernel_modules`: List of strings with the names of the kernel modules to load.
@@ -41,16 +37,14 @@ Dependencies
     * `value`: Desired value for the corresponding `key`.
   * `boot_swap_devices`: List of strings, each expected to point to the full path of a swap device to activate.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -68,8 +62,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.boot, tags: [boot] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

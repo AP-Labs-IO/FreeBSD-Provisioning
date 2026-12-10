@@ -1,12 +1,10 @@
-VM Bhyve
-========
+# VM Bhyve
 
 Loads `vmm(4)`, configures PCI passthrough devices, installs [vm-bhyve](https://github.com/freebsd/vm-bhyve) and UEFI firmware packages, configures the backing ZFS dataset, and sets VM autostart and host shutdown timeouts.
 
 This role assumes ZFS-based storage, which is a limitation that may be lifted in the future.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -16,8 +14,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                             | Default value | Description                                                                      |
 |--------------------------------------|---------------|----------------------------------------------------------------------------------|
@@ -28,23 +25,20 @@ Role Variables
 | vm_bhyve_host_shutdown_soft_timeout  | 180           | Host shutdown soft timeout, according to `rc(8)`'s `rcshutdown_timeout` tunable. |
 | vm_bhyve_host_shutdown_hard_timeout  | 240           | Host shutdown hard timeout, according to `sysctl kern.init_shutdown_timeout`.    |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `vm_bhyve_passthrough_devices`: List of PCI devices to reserve for PCI passthrough via the `pptdevs` `loader.conf(5)` variable, in standard `bus/slot/function` notation.
   * `vm_bhyve_startup_vms`: List of VMs to autostart up on system boot.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -62,8 +56,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.vm_bhyve, tags: [vm_bhyve] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

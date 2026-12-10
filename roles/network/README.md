@@ -1,10 +1,8 @@
-Network
-=======
+# Network
 
 Configures interface renaming, IPv4/IPv6 and other configurations for base interfaces, VLANs, and `if_bridge(4)` bridges, default routes, static `resolv.conf(5)`, and TCP socket buffer tunables.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                           | Default value                              | Description                                                                                                             |
 |----------------------------------  |--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
@@ -32,8 +29,7 @@ Role Variables
 | network_receive_delayed_ack        | 0                                          | TCP ACK delay, according to ` sysctl net.inet.tcp.delayed_ack`.                                                         |
 | network_connectivity_packages      | See `network_connectivity_packages` below. | See `network_connectivity_packages` below.                                                                              |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `network_preserve_custom_configurations`: Regular expression segment that matches the custom network configurations that should NOT be removed from `/etc/rc.conf` when `network_remove_stock_configuration` is set to `true`, e.g.: `(igb|vtnet)([0-9]+_name|[0-9]+_[0-9]+)|bridge|.+up`. This pattern is first prepended with an `ifconfig_` clause anchored to the beginning of the line, and then negated with "negative lookahead", causing the full regular expression to skip all lines matched by the full regular expression. For the example provided, the preserved configurations would be:
@@ -76,16 +72,14 @@ Dependencies
     * `net/arping`
     * `net/mtr@nox11`
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -103,8 +97,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.network, tags: [network] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

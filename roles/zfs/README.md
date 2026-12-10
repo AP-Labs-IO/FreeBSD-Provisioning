@@ -1,10 +1,8 @@
-ZFS
-===
+# ZFS
 
 Imports ZFS data pools, manages encrypted datasets, schedules `zpool-scrub(8)` jobs, configures`devd(8)` and capacity alerting, tunes ARC memory limits, and sets up `zrepl(8)` based snapshotting and replication.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -15,8 +13,7 @@ Requirements
 
 The bootstrap set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one, while installation and configuration for the `net-im/py-apprise` tool can be accomplished by running the [`ap_labs.freebsd_provisioning.monitoring`](../monitoring/README.md) role.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                                     | Default value                              | Description                                                                      |
 |----------------------------------------------|--------------------------------------------|----------------------------------------------------------------------------------|
@@ -47,10 +44,7 @@ As a first step, the role queries the target node's "local base", i.e. the resul
 
 In a default setup, this construction results in an installation path of `/usr/local/libexec/ap-labs/zfs`.
 
-At present, zrepl configuration installed by this role is limited to a single replication target host, and the replication job created on the latter is hardcoded to a type of `sync` and a serve type of `stdinserver`. These limitations will be progressively lifted to support multiple replication targets and to allow for more flexible customizations of the receiver replication job.
-
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `zfs_encryption_datasets`: List of dictionaries describing the encrypted ZFS datasets and their encryption keys, with attributes:
@@ -115,16 +109,14 @@ Dependencies
     * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
 * A file holding all of the replication target hosts SSH public keys at `files/replication/known_hosts` path.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -161,11 +153,14 @@ Example Playbook
   tags: [zfs]
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 
 ```sh
 ansible-playbook -v --diff -i inventory/$env.yml -i inventory/replication.yml --tags bootstrap --tags monitoring --tags zfs playbook.yml
 ```
+
+## Notes
+
+At present, zrepl configuration installed by this role is limited to a single replication target host, and the replication job created on the latter is hardcoded to a type of `sync` and a serve type of `stdinserver`. These limitations will be progressively lifted to support multiple replication targets and to allow for more flexible customizations of the receiver replication job.

@@ -1,10 +1,8 @@
-Users
-=====
+# Users
 
 Creates and configures user accounts, groups, supplementary group memberships, user shell configuration files, SSH authorized keys, `pw.conf(5)` ID bounds, and `dma(8)` smarthost mail forwarding.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                         | Default value    | Description                                    |
 |----------------------------------|------------------|------------------------------------------------|
@@ -31,8 +28,7 @@ Role Variables
 | users_mail_forwarding_enabled    | true             | Enable forwarding of local mail via `dma(8)`.  |
 | users_mail_aliases               | []               | See `users_mail_aliases` below.                |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `users_accounts`: List of dictionaries of users to create, with attributes:
@@ -62,16 +58,14 @@ Dependencies
     * `user`: The target user's username.
     * `email`: The email address to direct the user's mail.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -89,8 +83,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.users, tags: [users] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

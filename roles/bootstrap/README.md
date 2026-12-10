@@ -1,15 +1,12 @@
-Bootstrap
-=========
+# Bootstrap
 
 Installs Python, configures SSH hardening, creates the designated Ansible administrator user, configures latest `pkg(8)` repositories, and installs core shell packages and configuration files for the root user.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                             | Default value                              | Description                                                                      |
 |--------------------------------------|--------------------------------------------|----------------------------------------------------------------------------------|
@@ -19,8 +16,7 @@ Role Variables
 | bootstrap_toor_shell                 | {{ ansible_facts['localbase'] }}/bin/bash  | toor's shell.                                                                    |
 | bootstrap_shell_config_files         | []                                         | See `bootstrap_shell_config_files` below.                                        |
 
-Dependencies
-------------
+## Dependencies
 
 * SSH key of type `ed25519` located at the the top-level `files/keys/root_ed25519.pub` path.
 * Global variables provided by the consumer of the role:
@@ -42,16 +38,14 @@ Dependencies
     * `key_type`: Optional SSH key type.
 * SSH key for each administrator user, located at a  `files/keys/{{ name }}_{{ type }}.pub` path that matches each administrator's `name` & `key_type` attributes.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 - name: Bootstrap Nodes
@@ -63,8 +57,7 @@ Example Playbook
     - { role: bootstrap, tags: [bootstrap] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

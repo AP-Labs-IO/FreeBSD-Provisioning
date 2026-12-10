@@ -1,10 +1,8 @@
-Host Tuning
-===========
+# Host Tuning
 
 Configures CPU C-states, package-level power control, CPU microcode firmware loading, and ATA storage idle/APM/AAM power management via `camcontrol(8)`.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                                        | Default value | Description                                                                                                                                                   |
 |-------------------------------------------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -32,8 +29,7 @@ As a first step, the role queries the target node's "local base", i.e. the resul
 
 In a default setup, this construction results in an installation path of `/usr/local/libexec/ap-labs/host_tuning`.
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `host_tuning_storage_pm_ata_devices`: Array of dictionaries describing the ATA storage devices for which power management is desired, with attributes:
@@ -42,16 +38,14 @@ Dependencies
     * `apm_level`: Optional integer for the corresponding device's `apm`, i.e. "Advanced Power Management" level, according to `camcontrol(8)`, defaulting to a disabled `apm` when missing.
     * `aam_level`: Optional integer for the corresponding device's `aam`, i.e. "Automatic Acoustic Managemet" level, according to `camcontrol(8)`, defaulting to a disabled `aam` when missing. The special string value of `skip` fully skips attempting to set the `aam` to any value for a device that may not support the feature.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -69,8 +63,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.host_tuning, tags: [host_tuning] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

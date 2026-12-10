@@ -1,11 +1,9 @@
-Samba Server
-============
+# Samba Server
 
 Installs and configures a standalone [Samba](https://gitlab.com/samba-freebsd/samba) server with local user credentials management, with TCP/IP only networking
 (no NetBIOS support) and advertized over mDNS by Avahi, leveraging ZFS shadow copy and macOS `vfs_fruit(8)` integration.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -15,8 +13,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                                |  Default value  | Description                                                                                       |
 |-----------------------------------------|-----------------|---------------------------------------------------------------------------------------------------|
@@ -27,8 +24,7 @@ Role Variables
 | samba_server_shares                     | []              | See `samba_server_shares` below.                                                                  |
 | samba_server_users                      | []              | See `samba_server_users` below.                                                                   |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `samba_server_workgroup`: Samba workgroup.
@@ -50,16 +46,14 @@ Dependencies
     * `name`: The user's username.
     * `password`: `ansible-vault` encrypted password for the user.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -77,8 +71,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.samba_server, tags: [samba_server] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

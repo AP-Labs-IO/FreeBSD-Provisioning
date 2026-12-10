@@ -1,10 +1,8 @@
-NFS Server
-==========
+# NFS Server
 
 Configures an NFSv4-only server that defaults to a TCP-only transport, relying exclusively on the numeric "owner_names" mechanism for ownership information synchronization, thus fully eliminating the need of running the `nfsuserd(8)` daemon.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                          | Default value      | Description                                                                                       |
 |-----------------------------------|--------------------|---------------------------------------------------------------------------------------------------|
@@ -25,8 +22,7 @@ Role Variables
 | nfs_server_exports_file_path      | nfs_server/exports | Path within the project's `files` directory to the `exports(5)` file to install.                  |
 | nfs_server_extra_kernel_settings  | []                 | See `nfs_server_extra_kernel_settings` below.                                                     |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `nfs_server_extra_loader_settings`: List of dictionaries of extra `loader(8)` settings to configure, with attributes:
@@ -38,16 +34,14 @@ Dependencies
     * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
     * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -65,8 +59,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.nfs_server, tags: [nfs_server] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

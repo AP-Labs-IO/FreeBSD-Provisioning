@@ -1,10 +1,8 @@
-Monitoring
-==========
+# Monitoring
 
 Configures `watchdogd(8)`, `smartd(8)`, `collectd(8)`, `blocklistd(8)`, `pf(4)` integration, and [Apprise](https://github.com/caronc/apprise)-based alerting scripts for hosts and services health monitoring.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                                      | Default value                                       | Description                                                             |
 |-----------------------------------------------|-----------------------------------------------------|-------------------------------------------------------------------------|
@@ -52,8 +49,7 @@ As a first step, the role queries the target node's "local base", i.e. the resul
 
 In a default setup, this construction results in an installation path of `/usr/local/libexec/ap-labs/monitoring`.
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `monitoring_watchdogd_flags`: String listing the launch flags for the `watchdogd(8)` service.
@@ -97,16 +93,14 @@ Dependencies
   * `monitoring_jails_monitoring_schedule`: Dictionary describing the cron schedule for the execution of the jails monitoring job, accepting `minute`, `hour`, `day`, `weekday`, and `special_time` attributes as described by the `ansible-doc` documentation for the `ansible.builtin.cron` module.
   * `monitoring_extra_services_monitoring_schedule`: Dictionary describing the cron schedule for the execution of the extra services monitoring job, accepting `minute`, `hour`, `day`, `weekday`, and `special_time` attributes as described by the `ansible-doc` documentation for the `ansible.builtin.cron` module.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -124,8 +118,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.monitoring, tags: [monitoring] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

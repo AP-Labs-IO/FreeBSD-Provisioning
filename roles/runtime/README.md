@@ -1,10 +1,8 @@
-Runtime
-=======
+# Runtime
 
 Applies runtime `sysctl(8)` hardening settings (side-channel mitigations, process visibility restrictions, ASLR, blackhole sockets), PID randomization, optional `mac_do(4)` rules, and socket queue tunables.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                      |  Default value    | Description                                                                            |
 |-------------------------------|-------------------|----------------------------------------------------------------------------------------|
@@ -23,8 +20,7 @@ Role Variables
 | runtime_kq_calloutmax         | 150000            | Max number of callouts allocated for kqueue, according to `sysctl kern.kq_calloutmax`. |
 | runtime_extra_kernel_settings | []                | See `runtime_extra_kernel_settings` below.                                             |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `runtime_mac_do_rules`: String with the desired `mac_do(4)` configuration.
@@ -33,16 +29,14 @@ Dependencies
     * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
     * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -60,8 +54,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.runtime, tags: [runtime] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 

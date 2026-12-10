@@ -1,10 +1,8 @@
-NFS Client
-==========
+# NFS Client
 
 Configures NFS client `rc.conf(5)` settings, kernel tunables, and `/etc/fstab` NFS mounts.
 
-Requirements
-------------
+## Requirements
 
 * A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
@@ -14,8 +12,7 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
 | Variable                         | Default value | Description                                                                  |
 |----------------------------------|---------------|------------------------------------------------------------------------------|
@@ -23,8 +20,7 @@ Role Variables
 | nfs_client_bufpackets            | 64            | Value of the `nfs_bufpackets` `rc.conf(5)` setting.                          |
 | nfs_client_extra_kernel_settings | []            | See `nfs_client_extra_kernel_settings` below.                                |
 
-Dependencies
-------------
+## Dependencies
 
 * Global variables provided by the consumer of the role:
   * `nfs_client_shares`: List of dictionaries of NFS shares to mount, with attributes:
@@ -37,16 +33,14 @@ Dependencies
     * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
     * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
 
-Example Ansible Configuration
------------------------------
+## Example Ansible Configuration
 
 ```ini
 [privilege_escalation]
 become = true
 ```
 
-Example Playbook
-----------------
+## Example Playbook
 
 ```yaml
 ---
@@ -64,8 +58,7 @@ Example Playbook
     - { role: ap_labs.freebsd_provisioning.nfs_client, tags: [nfs_client] }
 ```
 
-Execution
----------
+## Execution
 
 Run the orchestration playbook against your target inventory environment:
 
