@@ -1,11 +1,12 @@
 Users
 =====
 
-Create and configure users & groups.
+Creates and configures user accounts, groups, supplementary group memberships, user shell configuration files, SSH authorized keys, `pw.conf(5)` ID bounds, and `dma(8)` smarthost mail forwarding.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -74,7 +75,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

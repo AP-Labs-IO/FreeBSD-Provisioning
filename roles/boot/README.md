@@ -1,11 +1,12 @@
 Boot
 ====
 
-Configure boot-time settings, such as kernel modules, loader settings, and tunables, as documented by `loader(8)` & `rc.conf(5)`.
+Configures boot-time settings such as kernel modules, loader settings, early `rc(8)` settings, keymap, timezone, EFI mountpoint, and swap devices, as documented by `loader(8)`, `loader.conf(5)`, `rc(8)`, & `rc.conf(5)`.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -53,7 +54,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

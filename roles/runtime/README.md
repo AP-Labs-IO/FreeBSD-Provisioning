@@ -1,11 +1,12 @@
 Runtime
 =======
 
-Configure runtime kernel state & settings, as documented by `sysctl(8)`.
+Applies runtime `sysctl(8)` hardening settings (side-channel mitigations, process visibility restrictions, ASLR, blackhole sockets), PID randomization, optional `mac_do(4)` rules, and socket queue tunables.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -45,7 +46,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

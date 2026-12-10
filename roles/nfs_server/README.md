@@ -1,11 +1,12 @@
 NFS Server
 ==========
 
-Configure an NFSv4 server, defaulting to a TCP-only transport, though configurable, and relying exclusively on the numeric "owner_names" mechanism for ownership information synchronization, via the `vfs.nfsd.enable_stringtouid` & `vfs.nfs.enable_uidtostring` sysctl's, rather falling back on the `nfsuserd(8)` daemon.
+Configures an NFSv4-only server that defaults to a TCP-only transport, relying exclusively on the numeric "owner_names" mechanism for ownership information synchronization, thus fully eliminating the need of running the `nfsuserd(8)` daemon.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -50,7 +51,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

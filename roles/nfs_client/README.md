@@ -1,11 +1,12 @@
 NFS Client
 ==========
 
-Configure an NFS client and mount shares.
+Configures NFS client `rc.conf(5)` settings, kernel tunables, and `/etc/fstab` NFS mounts.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -49,7 +50,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

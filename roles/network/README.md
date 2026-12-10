@@ -1,11 +1,12 @@
 Network
 =======
 
-Configure network related settings such as cloned interfaces, IPv4 & IPv6 settings, etc., as documented by `rc.conf(5)`.
+Configures interface renaming, IPv4/IPv6 and other configurations for base interfaces, VLANs, and `if_bridge(4)` bridges, default routes, static `resolv.conf(5)`, and TCP socket buffer tunables.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -88,7 +89,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

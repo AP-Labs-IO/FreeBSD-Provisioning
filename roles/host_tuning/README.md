@@ -1,11 +1,12 @@
 Host Tuning
 ===========
 
-Tune host low-level performance and power parameters.
+Configures CPU C-states, package-level power control, CPU microcode firmware loading, and ATA storage idle/APM/AAM power management via `camcontrol(8)`.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -54,7 +55,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

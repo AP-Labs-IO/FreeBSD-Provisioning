@@ -1,13 +1,14 @@
 VM Bhyve
 ========
 
-Configure FreeBSD nodes to host [vm-bhyve](https://github.com/freebsd/vm-bhyve) managed VMs.
+Loads `vmm(4)`, configures PCI passthrough devices, installs [vm-bhyve](https://github.com/freebsd/vm-bhyve) and UEFI firmware packages, configures the backing ZFS dataset, and sets VM autostart and host shutdown timeouts.
 
 This role assumes ZFS-based storage, which is a limitation that may be lifted in the future.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -47,7 +48,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

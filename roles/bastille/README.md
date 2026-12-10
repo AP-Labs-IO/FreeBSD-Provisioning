@@ -1,11 +1,12 @@
 Bastille
 ========
 
-Configure FreeBSD nodes to host [Bastille](https://bastillebsd.org/projects/bastille/) jails.
+Installs and configures the [Bastille](https://bastillebsd.org/projects/bastille/) jail manager, including ZFS integration, release bootstrapping, and a create-jail helper script.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -31,7 +32,7 @@ Dependencies
 
 * Global variables provided by the consumer of the role:
   * `bastille_releases`: List of strings with the names of the FreeBSD releases that Bastille should bootstrap.
-  * `bastille_templates_repository`: URL of the Bastille templates repository to use for the deployment of jails.
+  * `bastille_templates_repository`: URL of the Bastille templates Git repository used by the jail creation helper script.
 
 Example Ansible Configuration
 -----------------------------
@@ -46,7 +47,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

@@ -1,11 +1,12 @@
 Monitoring
 ==========
 
-Configure monitoring on a FreeBSD node.
+Configures `watchdogd(8)`, `smartd(8)`, `collectd(8)`, `blocklistd(8)`, `pf(4)` integration, and [Apprise](https://github.com/caronc/apprise)-based alerting scripts for hosts and services health monitoring.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -109,7 +110,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

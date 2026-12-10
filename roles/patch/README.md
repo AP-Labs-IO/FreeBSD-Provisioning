@@ -1,11 +1,12 @@
 Patch
 =====
 
-FreeBSD OS patching via `freebsd-update(8)`.
+Applies FreeBSD security and errata updates using `freebsd-update(8)` on FreeBSD 14 and earlier, or `pkg(8)` (`FreeBSD-base`) on FreeBSD 15 and newer, rebooting when updates are applied.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -36,7 +37,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

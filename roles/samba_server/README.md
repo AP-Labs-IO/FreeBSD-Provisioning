@@ -1,11 +1,13 @@
 Samba Server
 ============
 
-Configure a simple [Samba Server](https://gitlab.com/samba-freebsd/samba), strictly over TCP/IP (i.e. no NetBIOS support), for file sharing purposes only (i.e. without joining a Domain Controller nor acting as one, printing, etc.).
+Installs and configures a standalone [Samba](https://gitlab.com/samba-freebsd/samba) server with local user credentials management, with TCP/IP only networking
+(no NetBIOS support) and advertized over mDNS by Avahi, leveraging ZFS shadow copy and macOS `vfs_fruit(8)` integration.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -61,7 +63,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

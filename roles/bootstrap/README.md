@@ -1,12 +1,12 @@
 Bootstrap
 =========
 
-Bootstraps a fresh FreeBSD installation for SSH key based Ansible management via a designated Ansible user.
+Installs Python, configures SSH hardening, creates the designated Ansible administrator user, configures latest `pkg(8)` repositories, and installs core shell packages and configuration files for the root user.
 
 Requirements
 ------------
 
-As described in the top-level [`README.md`](../../README.md) file.
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 
 Role Variables
 --------------
@@ -54,7 +54,7 @@ Example Playbook
 ----------------
 
 ```yaml
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
   become: false
   gather_facts: false

@@ -1,11 +1,12 @@
 ZFS
 ===
 
-Configure FreeBSD nodes with [ZFS](https://openzfs.org/wiki/Main_Page) services.
+Imports ZFS data pools, manages encrypted datasets, schedules `zpool-scrub(8)` jobs, configures`devd(8)` and capacity alerting, tunes ARC memory limits, and sets up `zrepl(8)` based snapshotting and replication.
 
 Requirements
 ------------
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -127,7 +128,7 @@ Example Playbook
 
 ```yaml
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all:!replication
   become: false
   gather_facts: false
