@@ -69,9 +69,9 @@ ansible-galaxy collection install -r requirements.yml
 
 ---
 
-## Usage Example
+## Usage Examples
 
-Example playbooks for projects consuming individual roles within this collection are provided in the `README.md` files for each of them. These may be freely combined into a single complex playbook when consuming multiple roles at once.
+Example inventories and playbooks for projects consuming individual roles within this collection are provided in the `README.md` files for each of them. These may be freely combined into a complex inventories and playbooks as needed when consuming multiple roles at once.
 
 ---
 
