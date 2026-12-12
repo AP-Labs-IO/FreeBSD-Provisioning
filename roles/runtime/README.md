@@ -1,11 +1,10 @@
-Runtime
-=======
+# Runtime
 
-Configure runtime kernel state & settings, as documented by `sysctl(8)`.
+Applies runtime `sysctl(8)` hardening settings (side-channel mitigations, process visibility restrictions, ASLR, blackhole sockets), PID randomization, optional `mac_do(4)` rules, and socket queue tunables.
 
-Requirements
-------------
+## Requirements
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -13,41 +12,39 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
-| Variable                      |  Default value    | Description                                                                            |
-|-------------------------------|-------------------|----------------------------------------------------------------------------------------|
-| runtime_somaxconn_size        | 2048              | Max pending socket connections queue size, according to `sysctl kern.ipc.somaxconn`.   |
-| runtime_kq_calloutmax         | 150000            | Max number of callouts allocated for kqueue, according to `sysctl kern.kq_calloutmax`. |
-| runtime_extra_kernel_settings | []                | See `runtime_extra_kernel_settings` below.                                             |
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-Dependencies
-------------
+Runtime kernel security and tunables.
 
-* Global variables provided by the consumer of the role:
-  * `runtime_mac_do_rules`: String with the desired `mac_do(4)` configuration.
-  * `runtime_extra_kernel_settings`: List of dictionaries of extra kernel runtime settings to configure via `sysctl(8)`, with attributes:
-    * `key`: Name of the runtime kernel tunable to set via `sysctl(8)`.
-    * `value`: Value for `key` to set via the corresponding `sysctl(8)` invocation.
-    * `description`: Optional description of the effect of setting `key` to `value` via `sysctl(8)`.
+| Variable | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `runtime_somaxconn_size` | `int` | no | `2048` | Maximum pending socket connections queue size (`kern.ipc.soacceptqueue` `sysctl`(8)). |
+| `runtime_kq_calloutmax` | `int` | no | `150000` | Maximum number of callouts allocated for `kqueue`(2) (`kern.kq_calloutmax` `sysctl`(8)). |
+| `runtime_mac_do_rules` | `str` | no | — | `mac_do`(4) policy rule string applied to the `security.mac.do.rules` `sysctl`(8) when the `mac_do` kernel module is loaded. |
+| `runtime_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `runtime_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `runtime_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `runtime_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 
-Example Ansible Configuration
------------------------------
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-Example Playbook
-----------------
+#### Example Usage
 
 ```yaml
+# Inventory (e.g. inventory/group_vars/all.yml):
 ---
-- name: Bootstrap Node
+runtime_mac_do_rules: gid=0>uid=0,gid=*,+gid=*
+
+runtime_extra_kernel_settings:
+  - key: kern.ipc.somaxconn
+    value: 4096
+    description: Increase the pending socket connection queue size
+
+# Playbook (e.g. playbook.yml):
+---
+- name: Bootstrap Nodes
   hosts: all
-  become: false
   gather_facts: false
   vars: { ansible_user: root }
   roles:
@@ -55,15 +52,19 @@ Example Playbook
 
 - name: Configure runtime state
   hosts: all
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.runtime, tags: [runtime] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags runtime playbook.yml
 ```
 
-Execution
----------
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags runtime playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.runtime
 ```
+<!-- END_ANSIBLE_DOCS -->

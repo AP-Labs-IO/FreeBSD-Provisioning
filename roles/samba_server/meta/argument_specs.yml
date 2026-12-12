@@ -1,0 +1,170 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: Standalone Samba server with Avahi mDNS discovery
+    description:
+      - >
+        Installs and configures a standalone Samba server with local user credentials management, with TCP/IP only networking
+        (no NetBIOS support) and advertised over mDNS by Avahi, leveraging ZFS shadow copy and macOS C(vfs_fruit)(8) integration.
+    options:
+      samba_server_sensitive_logging_disabled:
+        type: bool
+        default: true
+        description: Disable output logging for tasks handling sensitive information.
+      samba_server_version:
+        type: int
+        default: 424
+        description: Samba port version suffix to install.
+      samba_server_workgroup:
+        type: str
+        required: true
+        description: SMB workgroup name configured in C(smb4.conf)(5).
+      samba_server_description:
+        type: str
+        default: "%h"
+        description: Server description string for C(server string) in C(smb4.conf)(5).
+      samba_server_xattr_maxsize:
+        type: int
+        default: 2097152
+        description: Maximum extended attribute size in bytes (C(max xattr size) in C(smb4.conf)(5)).
+      samba_server_icon:
+        type: str
+        default: Xserve
+        description: Device icon model advertised to macOS clients via C(vfs_fruit)(8) and Avahi.
+      samba_server_shares:
+        type: list
+        elements: dict
+        default: []
+        description: List of shares exported via C(smb4_shares.conf).
+        options:
+          name:
+            type: str
+            required: true
+            description: Share name.
+          comment:
+            type: str
+            description: Human-readable share comment. Defaults to the share name if not specified.
+          path:
+            type: path
+            required: true
+            description: Local filesystem path exported by the share.
+          browsable:
+            type: str
+            default: "yes"
+            choices: ["yes", "no"]
+            description: Whether the share is visible in browse lists.
+          read_only:
+            type: str
+            default: "no"
+            choices: ["yes", "no"]
+            description: Whether the share is exported read-only.
+          guests:
+            type: str
+            default: "no"
+            choices: ["yes", "no"]
+            description: Whether guest access is permitted on the share.
+          time_machine:
+            type: bool
+            default: false
+            description: Advertise Apple Time Machine support for the share via C(vfs_fruit)(8).
+          shadow_copies:
+            type: dict
+            description: ZFS snapshot shadow copy configuration via C(vfs_shadow_copy2)(8).
+            options:
+              snapdir:
+                type: str
+                default: .zfs/snapshot
+                description: Relative path to the snapshots directory.
+              format:
+                type: str
+                required: true
+                description: Snapshot timestamp format string for C(shadow:format).
+              sort:
+                type: str
+                default: desc
+                choices: [asc, desc]
+                description: Sort order for shadow copies.
+              localtime:
+                type: str
+                default: "yes"
+                choices: ["yes", "no"]
+                description: Interpret snapshot timestamps in local time rather than UTC.
+      samba_server_users:
+        type: list
+        elements: dict
+        default: []
+        description: List of Samba users synchronized into the local C(smbpasswd)(8) database.
+        options:
+          name:
+            type: str
+            required: true
+            description: Samba username (must match an existing system user).
+          password:
+            type: str
+            required: true
+            description: Password recorded for the user in Samba's password database.
+    examples: |
+
+      # Inventory (e.g. inventory/host_vars/nas.yml):
+      ---
+      samba_server_workgroup: MY_ORGANIZATION
+
+      samba_server_shares:
+        - name: project_a
+          comment: Project A
+          path: /mnt/projects/project-a
+        - name: archive
+          comment: Archives
+          path: /mnt/archive
+          read_only: "yes"
+          guests: "yes"
+        - name: backups
+          comment: Backups
+          path: /mnt/backups
+          time_machine: true
+          shadow_copies:
+            snapdir: .zfs/snapshot
+            format: "%Y-%m-%d-%H%M"
+            sort: desc
+            localtime: "yes"
+
+      samba_server_users:
+        - name: alice
+          password: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            65653663656334356636396431313037343931613932656164353038333833383735313939303436
+            6664613932366161323436326432326664353735653133370a353238666339353833343233633761
+            61323065346637346235323835383336653563333266343962636463643639343138316264336134
+            3134646133656462350a323137313964373537646437373266363063326335363962353561656533
+            6466
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: nas
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Samba Server
+        hosts: nas
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.samba_server, tags: [samba_server] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags samba_server playbook.yml

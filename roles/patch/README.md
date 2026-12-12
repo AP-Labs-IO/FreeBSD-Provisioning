@@ -1,11 +1,10 @@
-Patch
-=====
+# Patch
 
-FreeBSD OS patching via `freebsd-update(8)`.
+Applies FreeBSD security and errata updates using `freebsd-update(8)` on FreeBSD 14 and earlier, or `pkg(8)` (`FreeBSD-base`) on FreeBSD 15 and newer, rebooting when updates are applied.
 
-Requirements
-------------
+## Requirements
 
+* A supported release of FreeBSD (see [supported releases](https://www.freebsd.org/security/#sup)).
 * An already bootstrapped FreeBSD environment, i.e.:
   * With a Python runtime.
   * With key-based SSH access.
@@ -13,32 +12,22 @@ Requirements
 
 The last set of requirements can be easily met by running the [`ap_labs.freebsd_provisioning.bootstrap`](../bootstrap/README.md) role as a precursor to this one.
 
-Role Variables
---------------
+## Role Variables
 
-None.
+<!-- BEGIN_ANSIBLE_DOCS -->
+### Entrypoint: `main`
 
-Dependencies
-------------
+OS updating with `freebsd-update` or `pkgbase`.
 
-None.
+This role entrypoint takes no input variables.
 
-Example Ansible Configuration
------------------------------
-
-```ini
-[privilege_escalation]
-become = true
-```
-
-Example Playbook
-----------------
+#### Example Usage
 
 ```yaml
+# Playbook (e.g. playbook.yml):
 ---
-- name: Bootstrap Node
+- name: Bootstrap Nodes
   hosts: all
-  become: false
   gather_facts: false
   vars: { ansible_user: root }
   roles:
@@ -46,15 +35,19 @@ Example Playbook
 
 - name: Patch Operating System
   hosts: all
+  become: true
   roles:
     - { role: ap_labs.freebsd_provisioning.patch, tags: [patch] }
+
+# Execution:
+ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags patch playbook.yml
 ```
 
-Execution
----------
+### CLI Reference
 
-Run the orchestration playbook against your target inventory environment:
+To inspect the full argument specification, including nested schemas, choices, and usage examples, run:
 
 ```sh
-ansible-playbook -v --diff -i inventory/$env.yml --tags bootstrap --tags patch playbook.yml
+ansible-doc -t role ap_labs.freebsd_provisioning.patch
 ```
+<!-- END_ANSIBLE_DOCS -->

@@ -1,0 +1,41 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: OS updating with C(freebsd-update) or C(pkgbase)
+    description:
+      - >
+        Applies FreeBSD security and errata updates using C(freebsd-update)(8) on FreeBSD 14 and earlier, or C(pkg)(8)
+        (C(FreeBSD-base)) on FreeBSD 15 and newer, rebooting when updates are applied.
+    options: {}
+    examples: |
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: all
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Patch Operating System
+        hosts: all
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.patch, tags: [patch] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/all.yml --tags bootstrap --tags patch playbook.yml

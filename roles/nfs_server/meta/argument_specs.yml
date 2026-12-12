@@ -1,0 +1,110 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: NFSv4-only server with numeric owner mapping and TCP transport
+    description:
+      - >
+        Configures an NFSv4-only server that defaults to a TCP-only transport, relying exclusively on the numeric "owner_names"
+        mechanism for ownership information synchronization, thus fully eliminating the need of running the C(nfsuserd)(8) daemon.
+    options:
+      nfs_server_fha_write_locality:
+        type: int
+        default: 0
+        description: Enable or disable File Handle Affinity (FHA) write locality (C(vfs.nfsd.fha.write) C(sysctl)(8)).
+      nfs_server_extra_loader_settings:
+        type: list
+        elements: dict
+        default: []
+        description: Extra C(loader)(8) settings to configure via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the loader setting.
+            example: vfs.nfsd.maxthreads
+          value:
+            type: raw
+            required: true
+            description: Value for the loader setting.
+            example: 128
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the loader setting.
+            example: Set NFSD maximum threads to 128
+      nfs_server_nfsd_flags:
+        type: str
+        default: -t
+        description:
+          - Base command-line flags passed to C(nfsd)(8).
+          - >
+            The --maxthreads option is automatically appended to O(nfs_server_nfsd_flags) with a value computed by the
+            expression 32*{{ ansible_facts['processor_count'] }}.
+      nfs_server_exports_file_path:
+        type: path
+        default: nfs_server/exports
+        description: Path within the project's C(files) directory to the C(exports)(5) file to install.
+        example: nfs_server/exports-qa
+      nfs_server_extra_kernel_settings:
+        type: list
+        elements: dict
+        default: []
+        description: Extra runtime kernel tunables to set via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the runtime kernel tunable.
+            example: vfs.nfsd.debuglevel
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 1
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Enable NFSD debugging
+    examples: |
+
+      # Inventory (e.g. inventory/host_vars/nfs-server.yml):
+      ---
+      nfs_server_extra_loader_settings:
+        - key: kern.ipc.nmbclusters
+          value: 65536
+          description: Set the number of network mbuf clusters
+
+      nfs_server_extra_kernel_settings:
+        - key: vfs.nfsd.enable_stringtouid
+          value: 1
+          description: Use numeric owner names
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: nfs-server
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure NFSv4 Server
+        hosts: nfs-server
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.nfs_server, tags: [nfs_server] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/nfs-server.yml --tags bootstrap --tags nfs_server playbook.yml

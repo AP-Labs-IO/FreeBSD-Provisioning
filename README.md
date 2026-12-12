@@ -2,7 +2,7 @@
 
 [![Actions status](https://github.com/AP-Labs-IO/FreeBSD-Provisioning/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AP-Labs-IO/FreeBSD-Provisioning/actions/workflows/ci.yml) [![Ansible Galaxy](https://shields.io/ansible/collection/v/ap_labs/freebsd_provisioning)](https://ansible.com/ui/repo/published/ap_labs/freebsd_provisioning/)
 
-This Ansible collection provides a comprehensive framework for bootstrapping, configuring, securing, and maintaining **FreeBSD** nodes. It consolidates system initialization & configuration, runtime performance tuning, storage management, network layouts, file sharing, and monitoring into a single namespace that provides porpuse-specific roles, each of which aims to accomplish its task in minimalistic fashion, relying on as many system built-in tools as possible and not bringing in any 3rd-party dependencies unless strictly necessary to accomplish its task(s).
+This Ansible collection provides a comprehensive framework for bootstrapping, configuring, securing, and maintaining **FreeBSD** nodes. It consolidates system initialization & configuration, runtime performance tuning, storage management, network layouts, file sharing, and monitoring into a single namespace that provides purpose-specific roles, each of which aims to accomplish its task in minimalistic fashion, relying on as many system built-in tools as possible and not bringing in any 3rd-party dependencies unless strictly necessary to accomplish its task(s).
 
 ---
 
@@ -21,7 +21,7 @@ The collection is broken down into modular roles designed to be executed sequent
 
 * **`runtime`**: Runtime tuning. Extended documentation for the role can be found in the [`roles/runtime/README.md`](roles/runtime/README.md) file.
 * **`network`**: Network configuration. Extended documentation for the role can be found in the [`roles/network/README.md`](roles/network/README.md) file.
-* **`users`**: Users & groups. Extended documentation for the role can be found in the [`roles/users/README.md`](roles/users/README.md) file..
+* **`users`**: Users & groups. Extended documentation for the role can be found in the [`roles/users/README.md`](roles/users/README.md) file.
 
 ### Storage & File Sharing
 
@@ -69,9 +69,9 @@ ansible-galaxy collection install -r requirements.yml
 
 ---
 
-## Usage Example
+## Usage Examples
 
-Example playbooks for projects consuming individual roles within this collection are provided in the `README.md` files for each of them. These may be freely combined into a single complex playbook when consuming multiple roles at once.
+Example inventories and playbooks for projects consuming individual roles within this collection are provided in the `README.md` files for each of them. These may be freely combined into a complex inventories and playbooks as needed when consuming multiple roles at once.
 
 ---
 

@@ -1,0 +1,110 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: NFS client & shares
+    description:
+      - Configures NFS client C(rc.conf)(5) settings, kernel tunables, and C(/etc/fstab) NFS mounts.
+    options:
+      nfs_client_access_cache:
+        type: int
+        default: 5
+        description: NFS access results cache timeout in seconds (C(nfs_access_cache) C(rc.conf)(5) setting).
+      nfs_client_bufpackets:
+        type: int
+        default: 64
+        description: NFS client buffer packets setting (C(nfs_bufpackets) C(rc.conf)(5) setting).
+      nfs_client_extra_kernel_settings:
+        type: list
+        elements: dict
+        default: []
+        description: Extra runtime kernel tunables to set via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the runtime kernel tunable.
+            example: vfs.nfs.debuglevel
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 1
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Set NFS debug level to 1
+      nfs_client_shares:
+        type: list
+        elements: dict
+        required: true
+        description: List of NFS shares to mount via C(/etc/fstab).
+        options:
+          host:
+            type: str
+            required: true
+            description: Hostname or IP address of the NFS server.
+          src:
+            type: path
+            required: true
+            description: Exported path of the NFS share.
+          path:
+            type: path
+            required: true
+            description: Local mountpoint path for the NFS share.
+          opts:
+            type: str
+            required: true
+            description: Mount options string.
+            example: rw,nfsv4,minorversion=2
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/jail-hosts.yml):
+      ---
+      nfs_client_extra_kernel_settings:
+        - key: vfs.nfs.debuglevel
+          value: 1
+          description: Set NFS debug level to 1
+        - key: vfs.nfs.commit_on_close
+          value: 1
+          description: Enable write and commit on close
+
+      nfs_client_shares:
+        - host: nfs-server.lan
+          src: /exports/project-a
+          path: /mnt/projects-a
+          opts: rw,nfsv4
+        - host: nfs-server.lan
+          src: /exports/project-b
+          path: /mnt/project-b
+          opts: ro,nfsv4
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: jail-hosts
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure NFS Client
+        hosts: jail-hosts
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.nfs_client, tags: [nfs_client] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/jail-hosts.yml --tags bootstrap --tags nfs_client playbook.yml

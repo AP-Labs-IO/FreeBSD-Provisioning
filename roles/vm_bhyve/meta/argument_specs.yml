@@ -1,0 +1,92 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: C(vm-bhyve) based virtual machine hosting
+    description:
+      - >
+        Loads C(vmm)(4), configures PCI passthrough devices, installs C(vm-bhyve) and UEFI firmware packages, configures
+        the backing ZFS dataset, and sets VM autostart and host shutdown timeouts.
+    options:
+      vm_bhyve_passthrough_devices:
+        type: list
+        elements: str
+        default: []
+        description: >
+          List of PCI devices reserved for passthrough via the C(loader.conf)(5) C(pptdevs) variable, in C(bus/slot/function)
+          notation, as shown by C(pciconf -lv).
+        example:
+          - 2/0/0
+          - 3/0/0
+      vm_bhyve_host_checks_disabled:
+        type: bool
+        default: false
+        description: Instruct C(vm)(8) to bypass hardware virtualization support checks (C(vm_disable_host_checks)).
+      vm_bhyve_dataset:
+        type: str
+        required: true
+        description: ZFS dataset name used by C(vm-bhyve) to store VM configurations, disk images, and ISOs.
+        example: tank/vms
+      vm_bhyve_startup_vms:
+        type: list
+        elements: str
+        default: []
+        description: Ordered list of virtual machine names to start automatically at boot (C(vm_list)).
+        example:
+          - jails-host-1
+          - linux-vm-1
+      vm_bhyve_startup_delay:
+        type: int
+        default: 10
+        description: Delay in seconds between starting each VM in C(vm_bhyve_startup_vms) (C(vm_delay)).
+      vm_bhyve_host_shutdown_soft_timeout:
+        type: int
+        default: 180
+        description: Host graceful shutdown timeout in seconds (C(rcshutdown_timeout) C(rc.conf)(5) setting).
+      vm_bhyve_host_shutdown_hard_timeout:
+        type: int
+        default: 240
+        description: Kernel forced shutdown timeout in seconds (C(kern.init_shutdown_timeout) C(sysctl)(8) setting).
+    examples: |
+
+      # Inventory (e.g. inventory/host_vars/hypervisor.yml):
+      ---
+      vm_bhyve_passthrough_devices:
+        - 2/0/0
+        - 3/0/0
+
+      vm_bhyve_dataset: tank/vms
+
+      vm_bhyve_startup_vms:
+        - jails-host-1
+        - linux-vm-1
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: hypervisor
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure vm-bhyve
+        hosts: hypervisor
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.vm_bhyve, tags: [vm_bhyve] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/hypervisor.yml --tags bootstrap --tags vm_bhyve playbook.yml

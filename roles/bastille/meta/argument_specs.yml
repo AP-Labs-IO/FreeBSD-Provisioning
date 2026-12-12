@@ -1,0 +1,94 @@
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+argument_specs:
+  main:
+    short_description: Bastille-based jail hosting
+    description:
+      - >
+        Installs and configures the Bastille jail manager, including ZFS integration, release bootstrapping, and a create-jail
+        helper script.
+    options:
+      bastille_prefix:
+        type: path
+        description: >
+          Path that will serve as mountpoint for O(bastille_zfs_zpool) (defaults to C(<localbase>/bastille), with C(localbase)
+          being the local base directory of the target node, as determined by the C(user.localbase) C(sysctl)(8)).
+        example: /usr/local/bastille
+      bastille_tzdata:
+        type: str
+        default: ""
+        description: Timezone of the deployed jails (empty string inherits the host's timezone).
+        example: UTC
+      bastille_zfs_enable:
+        type: str
+        default: "YES"
+        choices: ["YES", "NO"]
+        description: Whether to enable or disable ZFS support.
+      bastille_zfs_zpool:
+        type: str
+        default: zroot
+        description: The ZFS pool where Bastille will host jails, releases, templates, backups, etc.
+      bastille_default_release:
+        type: str
+        default: 14.4-RELEASE
+        description: FreeBSD release used by default when deploying jails via the included helper script.
+      bastille_default_ip_options:
+        type: str
+        default: DHCP SLAAC
+        description: IP options used by default when deploying jails via the included helper script.
+      bastille_ops_path:
+        type: path
+        default: /root
+        description: Path where the Bastille "deployment operations" tree of the included helper script is created.
+      bastille_releases:
+        type: list
+        elements: str
+        required: true
+        description: List of FreeBSD releases that Bastille should bootstrap. Should include the release listed in O(bastille_default_release).
+        example:
+          - 14.5-RELEASE
+          - 15.1-RELEASE
+      bastille_templates_repository:
+        type: str
+        required: true
+        description: URL of the Bastille templates Git repository used by the included jail creation helper script.
+        example: https://github.com/example/bastille-templates.git
+    examples: |
+
+      # Inventory (e.g. inventory/group_vars/jail-hosts.yml):
+      ---
+      bastille_releases:
+        - 14.5-RELEASE
+        - 15.1-RELEASE
+      bastille_default_release: 15.1-RELEASE
+      bastille_templates_repository: https://github.com/example/bastille-templates.git
+
+      # Playbook (e.g. playbook.yml):
+      ---
+      - name: Bootstrap Nodes
+        hosts: jail-hosts
+        gather_facts: false
+        vars: { ansible_user: root }
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bootstrap, tags: [bootstrap] }
+
+      - name: Configure Bastille Jail Hosting
+        hosts: jail-hosts
+        become: true
+        roles:
+          - { role: ap_labs.freebsd_provisioning.bastille, tags: [bastille] }
+
+      # Execution:
+      ansible-playbook -v --diff -i inventory/jail-hosts.yml --tags bootstrap --tags bastille playbook.yml
