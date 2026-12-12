@@ -39,10 +39,10 @@ jobs:
         run: |
           ansible-lint
 
-      - name: Verify role README documentation is up-to-date
+      - name: Verify role documentation and metadata are up-to-date
         run: |
           python3 scripts/generate_role_docs.py
-          git diff --exit-code roles/*/README.md
+          git diff --exit-code roles/*/README.md roles/*/meta/main.yml
 
       - name: Lint changelog
         run: |
