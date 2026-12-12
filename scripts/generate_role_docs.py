@@ -27,17 +27,52 @@ ROLES_DIR = Path(__file__).resolve().parent.parent / "roles"
 START_MARKER = "<!-- BEGIN_ANSIBLE_DOCS -->"
 END_MARKER = "<!-- END_ANSIBLE_DOCS -->"
 
+META_MAIN_TEMPLATE = """\
+# Copyright 2026 Juan Manuel Palacios Plaza
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+galaxy_info:
+  author: Juan Manuel Palacios Plaza
+  description: {description}
+  license: Apache-2.0
+  min_ansible_version: "2.19.0"
+  platforms:
+    - name: FreeBSD
+      versions:
+        - all
+
+dependencies: []
+"""
+
+
+def plain_text(text: str | list[str]) -> str:
+    """Strip Ansible documentation markup (C, O, M, V) into plain text."""
+    if isinstance(text, list):
+        text = " ".join(part.strip() for part in text)
+    text = " ".join(text.split())
+    text = re.sub(r"C\(([^)]+)\)\((\d+)\)", r"\1(\2)", text)
+    text = re.sub(r"[COMV]\(([^)]+)\)", r"\1", text)
+    return text
+
 
 def clean_markup(text: str | list[str]) -> str:
     """Convert Ansible documentation markup (C, O, M, V) into clean Markdown."""
     if isinstance(text, list):
         text = " ".join(part.strip() for part in text)
     text = " ".join(text.split())
-    # C(foo)(8) -> `foo`(8)
     text = re.sub(r"C\(([^)]+)\)\((\d+)\)", r"`\1`(\2)", text)
-    # C(foo), O(foo), M(foo), V(foo) -> `foo`
     text = re.sub(r"[COMV]\(([^)]+)\)", r"`\1`", text)
-    # Escape pipes so Markdown tables never break
     return text.replace("|", "\\|")
 
 
@@ -178,21 +213,41 @@ def update_readme(readme_path: Path, generated_block: str) -> bool:
     return False
 
 
+def update_meta_main(meta_main_path: Path, spec_data: dict) -> bool:
+    """Create or update roles/<role>/meta/main.yml from main.short_description."""
+    main_spec = spec_data.get("argument_specs", {}).get("main", {})
+    short_desc = plain_text(main_spec.get("short_description", ""))
+    rendered = META_MAIN_TEMPLATE.format(description=short_desc)
+
+    if meta_main_path.exists() and meta_main_path.read_text(encoding="utf-8") == rendered:
+        return False
+
+    meta_main_path.write_text(rendered, encoding="utf-8")
+    return True
+
+
 def main() -> None:
     changed = 0
     for role_dir in sorted(ROLES_DIR.iterdir()):
         if not role_dir.is_dir():
             continue
         spec_file = role_dir / "meta" / "argument_specs.yml"
-        readme_file = role_dir / "README.md"
-        if not spec_file.exists() or not readme_file.exists():
+        if not spec_file.exists():
             continue
 
         spec_data = yaml.safe_load(spec_file.read_text(encoding="utf-8"))
-        rendered = render_role_docs(role_dir.name, spec_data)
-        if update_readme(readme_file, rendered):
-            print(f"Updated {readme_file.relative_to(ROLES_DIR.parent)}")
+
+        meta_main_file = role_dir / "meta" / "main.yml"
+        if update_meta_main(meta_main_file, spec_data):
+            print(f"Updated {meta_main_file.relative_to(ROLES_DIR.parent)}")
             changed += 1
+
+        readme_file = role_dir / "README.md"
+        if readme_file.exists():
+            rendered = render_role_docs(role_dir.name, spec_data)
+            if update_readme(readme_file, rendered):
+                print(f"Updated {readme_file.relative_to(ROLES_DIR.parent)}")
+                changed += 1
 
     print(f"Done. {changed} file(s) updated.")
 
