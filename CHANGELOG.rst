@@ -4,6 +4,19 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.0.4
+======
+
+Release Summary
+---------------
+
+Add auto-generated ``meta/main.yml`` information files.
+
+Minor Changes
+-------------
+
+- All roles - Add auto-generated ``meta/main.yml`` information files.
+
 v1.0.3
 ======
 

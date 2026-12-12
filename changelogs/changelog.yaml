@@ -44,3 +44,11 @@ releases:
     fragments:
       - 1.0.3-docs-and-fixes.yml
     release_date: '2026-12-12'
+  1.0.4:
+    changes:
+      minor_changes:
+        - All roles - Add auto-generated ``meta/main.yml`` information files.
+      release_summary: Add auto-generated ``meta/main.yml`` information files.
+    fragments:
+      - 1.0.4-meta-main-files.yml
+    release_date: '2026-12-12'
