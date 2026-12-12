@@ -34,5 +34,8 @@ documentation: https://github.com/AP-Labs-IO/FreeBSD-Provisioning/blob/main/READ
 homepage: https://github.com/AP-Labs-IO/FreeBSD-Provisioning
 issues: https://github.com/AP-Labs-IO/FreeBSD-Provisioning/issues
 build_ignore:
+  - .DS_Store
+  - .ansible-lint.yml
+  - .gitignore
   - changelogs/.plugin-cache.yaml
   - scripts
