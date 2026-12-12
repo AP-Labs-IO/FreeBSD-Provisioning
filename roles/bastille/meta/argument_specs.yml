@@ -22,7 +22,9 @@ argument_specs:
     options:
       bastille_prefix:
         type: path
-        description: Path that will serve as mountpoint for O(bastille_zfs_zpool) (defaults to C({{ ansible_facts['localbase'] }}/bastille)).
+        description: >
+          Path that will serve as mountpoint for O(bastille_zfs_zpool) (defaults to C(<localbase>/bastille), with C(localbase)
+          being the local base directory of the target node, as determined by the C(user.localbase) C(sysctl)(8)).
         example: /usr/local/bastille
       bastille_tzdata:
         type: str

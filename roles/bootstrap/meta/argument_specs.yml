@@ -43,7 +43,9 @@ argument_specs:
         description: List of core packages to install during node bootstrapping.
       bootstrap_toor_shell:
         type: str
-        description: Login shell for the C(toor) user (defaults to C({{ ansible_facts['localbase'] }}/bin/bash)).
+        description: >
+          Login shell for the C(toor) user (defaults to C(<localbase>/bin/bash), with C(localbase) being the local base
+          directory of the target node, as determined by the C(user.localbase) C(sysctl)(8)).
         example: /usr/local/bin/bash
       bootstrap_shell_config_files:
         type: list

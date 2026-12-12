@@ -18,7 +18,7 @@ Host bootstrapping for SSH key based Ansible management.
 | `bootstrap_sensitive_logging_disabled` | `bool` | no | `true` | Disable output logging for tasks handling sensitive information. |
 | `bootstrap_use_latest_pkg_repository` | `bool` | no | `true` | Use the "latest" ports pkg repository. |
 | `bootstrap_core_packages` | `list` of `str` | no | `["shells/bash", "shells/bash-completion", "shells/bash-completion-freebsd", "shells/bash-completion-zfs"]` | List of core packages to install during node bootstrapping. |
-| `bootstrap_toor_shell` | `str` | no | — | Login shell for the `toor` user (defaults to `{{ ansible_facts['localbase'] }}/bin/bash`). |
+| `bootstrap_toor_shell` | `str` | no | — | Login shell for the `toor` user (defaults to `<localbase>/bin/bash`, with `localbase` being the local base directory of the target node, as determined by the `user.localbase` `sysctl`(8)). |
 | `bootstrap_shell_config_files[]` | `list` of `dict` | no | `[]` | List of shell configuration files to install for the root account. |
 | `bootstrap_shell_config_files[].src` | `str` | **yes** | — | Relative path within the project's `files/shell` directory. |
 | `bootstrap_shell_config_files[].dest` | `str` | no | — | Destination relative filename without the leading dot. Defaults to the `bootstrap_shell_config_files[].src` value if not specified. |

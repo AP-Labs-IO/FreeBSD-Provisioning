@@ -21,7 +21,7 @@ Bastille-based jail hosting.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `bastille_prefix` | `path` | no | — | Path that will serve as mountpoint for `bastille_zfs_zpool` (defaults to `{{ ansible_facts['localbase'] }}/bastille`). |
+| `bastille_prefix` | `path` | no | — | Path that will serve as mountpoint for `bastille_zfs_zpool` (defaults to `<localbase>/bastille`, with `localbase` being the local base directory of the target node, as determined by the `user.localbase` `sysctl`(8)). |
 | `bastille_tzdata` | `str` | no | `""` | Timezone of the deployed jails (empty string inherits the host's timezone). |
 | `bastille_zfs_enable` | `str` | no | `YES` *(choices: `YES`, `NO`)* | Whether to enable or disable ZFS support. |
 | `bastille_zfs_zpool` | `str` | no | `zroot` | The ZFS pool where Bastille will host jails, releases, templates, backups, etc. |
