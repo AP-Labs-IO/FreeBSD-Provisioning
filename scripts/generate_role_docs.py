@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Generate Markdown role variable tables from meta/argument_specs.yml."""
+"""Generate role README tables and sync meta/main.yml from meta/argument_specs.yml."""
 
 from __future__ import annotations
 
