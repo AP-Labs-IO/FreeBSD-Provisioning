@@ -36,13 +36,23 @@
   when: network_rtsold_enabled
   tags: [rtsold, config, service]
 
-- name: Remove stock configuration
-  ansible.builtin.lineinfile:
-    path: /etc/rc.conf
-    regexp: "(?i)^ifconfig_(?!({{ network_preserve_custom_configurations }}))"
-    state: absent
+- name: Reset configuration
   when: network_remove_stock_configuration
   tags: [reset, config]
+  block:
+    - name: Assert required parameters are defined and non-empty
+      ansible.builtin.assert:
+        that:
+          - >-
+            network_preserve_custom_configurations is defined and (network_preserve_custom_configurations | length > 0)
+        fail_msg: Required parameters must be defined and non-empty when network_remove_stock_configuration is true
+        quiet: true
+
+    - name: Remove stock configuration
+      ansible.builtin.lineinfile:
+        path: /etc/rc.conf
+        regexp: "(?i)^ifconfig_(?!({{ network_preserve_custom_configurations }}))"
+        state: absent
 
 - name: Rename interfaces
   community.general.sysrc:

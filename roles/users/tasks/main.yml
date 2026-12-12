@@ -100,6 +100,16 @@
   when: users_mail_forwarding_enabled
   tags: [mail, forwarding]
   block:
+    - name: Assert required parameters are defined and non-empty
+      ansible.builtin.assert:
+        that:
+          - users_smarthost_hostname is defined and users_smarthost_hostname | length > 0
+          - users_smarthost_port is defined
+          - users_smarthost_username is defined and users_smarthost_username | length > 0
+          - users_smarthost_password is defined and users_smarthost_password | length > 0
+        fail_msg: Required parameters must be defined and non-empty when users_mail_forwarding_enabled is true
+        quiet: true
+
     - name: Stop sendmail
       ansible.builtin.service:
         name: sendmail
