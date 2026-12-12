@@ -269,10 +269,10 @@
   loop:
     - key: net.link.bridge.pfil_bridge
       value: "{{ pfil_value }}"
-      description: Control packet filtering on bridge interfaces
+      description: Set packet filtering on bridge interfaces
     - key: net.link.bridge.pfil_member
       value: "{{ pfil_value }}"
-      description: Control packet filtering on interfaces members of a bridge
+      description: Set packet filtering on interfaces members of a bridge
     - key: net.inet.tcp.sendspace
       value: "{{ network_send_buffer_size }}"
       description: Initial send socket buffer size
