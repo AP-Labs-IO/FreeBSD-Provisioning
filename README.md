@@ -63,7 +63,7 @@ collections:
 
 Finally, install the declared dependency via `ansible-galaxy`:
 
-```bash
+```sh
 ansible-galaxy collection install -r requirements.yml
 ```
 
