@@ -33,3 +33,14 @@ releases:
     fragments:
       - 1.0.2.yml
     release_date: '2026-11-25'
+  1.0.3:
+    changes:
+      bugfixes:
+        - Various roles - Minor bug fixes and improvements.
+      minor_changes:
+        - All roles - Add complete ``meta/argument_specs.yml`` specifications and
+          auto-generated role variable documentation in ``README.md`` files.
+      release_summary: Documentation updates and minor bug fixes.
+    fragments:
+      - 1.0.3-docs-and-fixes.yml
+    release_date: '2026-12-12'

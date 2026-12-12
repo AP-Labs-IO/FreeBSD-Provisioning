@@ -4,6 +4,24 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.0.3
+======
+
+Release Summary
+---------------
+
+Documentation updates and minor bug fixes.
+
+Minor Changes
+-------------
+
+- All roles - Add complete ``meta/argument_specs.yml`` specifications and auto-generated role variable documentation in ``README.md`` files.
+
+Bugfixes
+--------
+
+- Various roles - Minor bug fixes and improvements.
+
 v1.0.2
 ======
 
