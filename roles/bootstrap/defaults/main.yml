@@ -13,9 +13,11 @@
 # limitations under the License.
 ---
 bootstrap_sensitive_logging_disabled: true
+bootstrap_use_latest_pkg_repository: true
 bootstrap_core_packages:
   - shells/bash
   - shells/bash-completion
   - shells/bash-completion-freebsd
   - shells/bash-completion-zfs
 bootstrap_toor_shell: "{{ ansible_facts['localbase'] }}/bin/bash"
+bootstrap_shell_config_files: []

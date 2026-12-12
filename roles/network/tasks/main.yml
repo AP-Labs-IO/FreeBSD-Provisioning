@@ -36,13 +36,23 @@
   when: network_rtsold_enabled
   tags: [rtsold, config, service]
 
-- name: Remove stock configuration
-  ansible.builtin.lineinfile:
-    path: /etc/rc.conf
-    regexp: "(?i)^ifconfig_(?!({{ network_preserve_custom_configurations }}))"
-    state: absent
+- name: Reset configuration
   when: network_remove_stock_configuration
   tags: [reset, config]
+  block:
+    - name: Assert required parameters are defined and non-empty
+      ansible.builtin.assert:
+        that:
+          - >-
+            network_preserve_custom_configurations is defined and (network_preserve_custom_configurations | length > 0)
+        fail_msg: Required parameters must be defined and non-empty when network_remove_stock_configuration is true
+        quiet: true
+
+    - name: Remove stock configuration
+      ansible.builtin.lineinfile:
+        path: /etc/rc.conf
+        regexp: "(?i)^ifconfig_(?!({{ network_preserve_custom_configurations }}))"
+        state: absent
 
 - name: Rename interfaces
   community.general.sysrc:
@@ -268,11 +278,11 @@
     value: "{{ item.value }}"
   loop:
     - key: net.link.bridge.pfil_bridge
-      value: 0
-      description: Prevent packet filtering on bridge interfaces
+      value: "{{ pfil_value }}"
+      description: Set packet filtering on bridge interfaces
     - key: net.link.bridge.pfil_member
-      value: 0
-      description: Prevent packet filtering on interfaces members of a bridge
+      value: "{{ pfil_value }}"
+      description: Set packet filtering on interfaces members of a bridge
     - key: net.inet.tcp.sendspace
       value: "{{ network_send_buffer_size }}"
       description: Initial send socket buffer size
@@ -284,7 +294,12 @@
       description: TCP ACK delay
   loop_control:
     label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
-  when: network_bridge_filtering_disabled
+  vars:
+    effective_bridge_filtering: >-
+      {{ (not (network_bridge_filtering_disabled | bool))
+          if network_bridge_filtering_disabled is defined
+          else (network_bridge_filtering_enabled | bool) }}
+    pfil_value: "{{ effective_bridge_filtering | ternary(1, 0) }}"
   tags: [runtime, config]
 
 - name: Install packages
