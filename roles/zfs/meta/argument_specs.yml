@@ -23,10 +23,6 @@ argument_specs:
         Given this role's reliance on Apprise for notifications, it is recommended to run it after the ap_labs.freebsd_provisioning.monitoring
         role, even if a strict dependency on the latter is not declared.
     options:
-      zfs_sensitive_logging_disabled:
-        type: bool
-        default: true
-        description: Disable output logging for tasks handling sensitive information.
       zfs_installation_directory:
         type: str
         default: libexec
@@ -63,6 +59,7 @@ argument_specs:
           key:
             type: str
             required: true
+            no_log: true
             description: Raw encryption key for the dataset.
       zfs_create_data_pools_mnt_symlinks:
         type: bool

@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-users_sensitive_logging_disabled: true
-
 users_home_prefix: /home
 
 users_accounts: []

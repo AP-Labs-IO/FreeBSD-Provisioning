@@ -21,7 +21,6 @@ Users & groups management, SSH keys, dotfiles, and dma(8) mail forwarding.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `users_sensitive_logging_disabled` | `bool` | no | `true` | Disable output logging for tasks handling sensitive information. |
 | `users_home_prefix` | `path` | no | `/home` | Base directory prefix where user home directories are created by default. |
 | `users_accounts[]` | `list` of `dict` | no | `[]` | List of user accounts to create and configure. |
 | `users_accounts[].name` | `str` | **yes** | — | Login username. |

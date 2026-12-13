@@ -74,7 +74,6 @@
         mode: "0400"
         content: "{{ item.key }}"
       loop: "{{ zfs_encryption_datasets }}"
-      no_log: "{{ zfs_sensitive_logging_disabled }}"
 
     - name: Configure keylocation property
       community.general.zfs:

@@ -22,7 +22,6 @@ OpenZFS pool and datasets management, snapshotting and replication.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `zfs_sensitive_logging_disabled` | `bool` | no | `true` | Disable output logging for tasks handling sensitive information. |
 | `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<zfs_namespace>/zfs` tree is created for installation of the role's scripts. |
 | `zfs_namespace` | `str` | no | `ap-labs` | Organization subdirectory under `zfs_installation_directory`. |
 | `zfs_data_pools` | `list` of `str` | no | `[]` | List of ZFS data pool names to import if not already active. |
