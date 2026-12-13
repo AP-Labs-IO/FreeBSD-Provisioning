@@ -63,7 +63,6 @@
   loop: "{{ users_accounts }}"
   loop_control:
     label: "{{ item.name }} ({{ item.key_type | default('none') }})"
-  no_log: "{{ users_sensitive_logging_disabled }}"
   when: item.key_type is defined
   tags: [ssh, keys]
 
