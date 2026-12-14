@@ -163,7 +163,7 @@
       tags: [alerts]
 
 - name: Configure zpool capacity monitoring
-  tags: [zpool, capacity]
+  tags: [zpool, capacity, monitoring]
   block:
     - name: Install zpool capacity monitoring script
       ansible.builtin.template:
