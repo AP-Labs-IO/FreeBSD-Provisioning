@@ -13,7 +13,7 @@
 # limitations under the License.
 ---
 - name: Configure installation paths
-  tags: [installation-path, localbase, facts]
+  tags: [installation-path, localbase, facts, always]
   block:
     - name: Gather local base fact
       ap_labs.freebsd_provisioning.localbase_facts:
