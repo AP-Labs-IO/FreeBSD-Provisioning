@@ -22,8 +22,7 @@ OpenZFS pool and datasets management, snapshotting and replication.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<zfs_namespace>/zfs` tree is created for installation of the role's scripts. |
-| `zfs_namespace` | `str` | no | `ap-labs` | Organization subdirectory under `zfs_installation_directory`. |
+| `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<freebsd_provisioning_installation_directory>/zfs` tree is created for installation of the role's scripts. |
 | `zfs_data_pools` | `list` of `str` | no | `[]` | List of ZFS data pool names to import if not already active. |
 | `zfs_encryption_keys_directory` | `path` | no | `/etc/zfs/keys` | Directory where ZFS dataset encryption keys are stored. |
 | `zfs_encryption_datasets[]` | `list` of `dict` | no | `[]` | List of encrypted ZFS datasets and keys. |

@@ -22,7 +22,7 @@
     - name: Set installation path
       ansible.builtin.set_fact:
         zfs_installation_path: >-
-          {{ ansible_facts['localbase'] }}/{{ zfs_installation_directory }}/{{ zfs_namespace }}/zfs
+          {{ ansible_facts['localbase'] | ap_labs.freebsd_provisioning.installation_path('zfs', zfs_installation_directory) }}
 
     - name: Create installation path
       ansible.builtin.file:

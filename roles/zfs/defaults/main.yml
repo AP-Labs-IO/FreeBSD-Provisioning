@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-zfs_namespace: ap-labs
-zfs_installation_directory: libexec
+zfs_installation_directory: "{{ freebsd_provisioning_installation_directory | default('libexec') }}"
 
 zfs_data_pools: []
 

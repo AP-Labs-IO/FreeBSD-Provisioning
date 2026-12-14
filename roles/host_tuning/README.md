@@ -21,8 +21,7 @@ Low-level host tuning.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `host_tuning_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<host_tuning_namespace>/host_tuning` tree is created for installation of the role's scripts. |
-| `host_tuning_namespace` | `str` | no | `ap-labs` | Collection's namespace directory under `host_tuning_installation_directory`. |
+| `host_tuning_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<freebsd_provisioning_installation_directory>/host_tuning` tree is created for installation of the role's scripts. |
 | `host_tuning_performance_cx_lowest` | `str` | no | `Cmax` | Lowest CPU idle C-state allowed while on AC power, i.e. `rc.conf`(5)'s `performance_cx_lowest` setting. |
 | `host_tuning_economy_cx_lowest` | `str` | no | `Cmax` | Lowest CPU idle C-state allowed while on battery/economy power, i.e. `rc.conf`(5)'s `economy_cx_lowest` setting. |
 | `host_tuning_cpu_package_level_power_control` | `int` | no | `0` | Whether CPU power settings are controlled at the CPU package level or not, according to the `machdep.hwpstate_pkg_ctrl` `sysctl`(8). |

@@ -27,12 +27,8 @@ argument_specs:
         type: str
         default: libexec
         description: >
-          Directory within C(user.localbase) where the C(<zfs_namespace>/zfs) tree is created for installation of the role's
-          scripts.
-      zfs_namespace:
-        type: str
-        default: ap-labs
-        description: Organization subdirectory under O(zfs_installation_directory).
+          Directory within C(user.localbase) where the C(<freebsd_provisioning_installation_directory>/zfs) tree is created
+          for installation of the role's scripts.
       zfs_data_pools:
         type: list
         elements: str

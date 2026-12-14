@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-host_tuning_namespace: ap-labs
-host_tuning_installation_directory: libexec
+host_tuning_installation_directory: "{{ freebsd_provisioning_installation_directory | default('libexec') }}"
 
 host_tuning_performance_cx_lowest: Cmax
 host_tuning_economy_cx_lowest: Cmax

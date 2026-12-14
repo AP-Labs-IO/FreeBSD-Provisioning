@@ -24,12 +24,8 @@ argument_specs:
         type: str
         default: libexec
         description: >
-          Directory within C(user.localbase) where the C(<host_tuning_namespace>/host_tuning) tree is created for installation
-          of the role's scripts.
-      host_tuning_namespace:
-        type: str
-        default: ap-labs
-        description: Collection's namespace directory under O(host_tuning_installation_directory).
+          Directory within C(user.localbase) where the C(<freebsd_provisioning_installation_directory>/host_tuning) tree
+          is created for installation of the role's scripts.
       host_tuning_performance_cx_lowest:
         type: str
         default: Cmax

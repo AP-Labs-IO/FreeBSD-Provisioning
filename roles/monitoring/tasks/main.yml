@@ -22,7 +22,7 @@
     - name: Set installation path
       ansible.builtin.set_fact:
         monitoring_installation_path: >-
-          {{ ansible_facts['localbase'] }}/{{ monitoring_installation_directory }}/{{ monitoring_namespace }}/monitoring
+          {{ ansible_facts['localbase'] | ap_labs.freebsd_provisioning.installation_path('monitoring', monitoring_installation_directory) }}
 
     - name: Create installation path
       ansible.builtin.file:

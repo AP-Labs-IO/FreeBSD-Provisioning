@@ -22,7 +22,7 @@
     - name: Set installation path
       ansible.builtin.set_fact:
         host_tuning_installation_path: >-
-          {{ ansible_facts['localbase'] }}/{{ host_tuning_installation_directory }}/{{ host_tuning_namespace }}/host_tuning
+          {{ ansible_facts['localbase'] | ap_labs.freebsd_provisioning.installation_path('host_tuning', host_tuning_installation_directory) }}
 
     - name: Create installation path
       ansible.builtin.file:
