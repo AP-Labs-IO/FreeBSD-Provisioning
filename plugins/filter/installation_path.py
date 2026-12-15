@@ -23,7 +23,7 @@ DOCUMENTATION = r"""
 ---
 name: installation_path
 short_description: Compute the installation path for role-bundled scripts
-version_added: "1.0.4"
+version_added: "1.1.0"
 author:
   - Juan Manuel Palacios Plaza (jmpalacios@gmail.com)
 description:
