@@ -1,6 +1,6 @@
 # ZFS
 
-Imports ZFS data pools, manages encrypted datasets, schedules `zpool-scrub(8)` jobs, configures`devd(8)` and capacity alerting, tunes ARC memory limits, and sets up `zrepl(8)` based snapshotting and replication.
+Imports ZFS data pools, manages encrypted datasets, schedules `zpool-scrub(8)` jobs, configures`devd(8)` and capacity alerting, tunes ARC memory limits, and sets up `zrepl(1)` based snapshotting and replication.
 
 ## Requirements
 
@@ -22,9 +22,7 @@ OpenZFS pool and datasets management, snapshotting and replication.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `zfs_sensitive_logging_disabled` | `bool` | no | `true` | Disable output logging for tasks handling sensitive information. |
-| `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<zfs_namespace>/zfs` tree is created for installation of the role's scripts. |
-| `zfs_namespace` | `str` | no | `ap-labs` | Organization subdirectory under `zfs_installation_directory`. |
+| `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<freebsd_provisioning_installation_directory>/zfs` tree is created for installation of the role's scripts. |
 | `zfs_data_pools` | `list` of `str` | no | `[]` | List of ZFS data pool names to import if not already active. |
 | `zfs_encryption_keys_directory` | `path` | no | `/etc/zfs/keys` | Directory where ZFS dataset encryption keys are stored. |
 | `zfs_encryption_datasets[]` | `list` of `dict` | no | `[]` | List of encrypted ZFS datasets and keys. |
@@ -48,28 +46,28 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | `zfs_zpool_capacity_thresholds.notice` | `int` | **yes** | — | Informational usage percentage threshold. |
 | `zfs_zpool_capacity_thresholds.warning` | `int` | **yes** | — | Warning usage percentage threshold. |
 | `zfs_zpool_capacity_thresholds.critical` | `int` | **yes** | — | Critical usage percentage threshold. |
-| `zfs_replication_user` | `dict` | no | `{"name": "replicator", "group": "replicator"}` | User and group account used for `zrepl`(8) snapshotting & replication. |
+| `zfs_replication_user` | `dict` | no | `{"name": "replicator", "group": "replicator"}` | User and group account used for `zrepl`(1) snapshotting & replication. |
 | `zfs_replication_user.name` | `str` | **yes** | — | Replication username. |
 | `zfs_replication_user.uid` | `int` | no | — | User ID. Defaults to the next available UID if not specified. |
 | `zfs_replication_user.group` | `str` | **yes** | — | Primary group name for the replication user. |
 | `zfs_replication_user.gid` | `int` | no | — | Group ID. Defaults to the next available GID if not specified. |
-| `zfs_replication_target_host` | `str` | **yes** | — | FQDN or IP address of the `zrepl`(8) replication target host. SSH public keys for this host are expected to be found at the `files/replication/known_hosts` path of the project using this role. |
+| `zfs_replication_target_host` | `str` | **yes** | — | FQDN or IP address of the `zrepl`(1) replication target host. SSH public keys for this host are expected to be found at the `files/replication/known_hosts` path of the project using this role. |
 | `zfs_replication_target_port` | `int` | no | `22` | SSH port on `zfs_replication_target_host`. |
-| `zfs_snapshotting_schedules[]` | `list` of `dict` | no | `[]` | List of `zrepl`(8) compliant snapshotting and push replication job definitions. |
-| `zfs_snapshotting_schedules[].name` | `str` | **yes** | — | Name of the `zrepl`(8) job. |
-| `zfs_snapshotting_schedules[].type` | `str` | no | `push` | Type of `zrepl`(8) job. |
-| `zfs_snapshotting_schedules[].connect_raw` | `dict` | no | — | Raw `zrepl`(8) compliant `connect` configuration dictionary. |
+| `zfs_snapshotting_schedules[]` | `list` of `dict` | no | `[]` | List of `zrepl`(1) compliant snapshotting and push replication job definitions. |
+| `zfs_snapshotting_schedules[].name` | `str` | **yes** | — | Name of the `zrepl`(1) job. |
+| `zfs_snapshotting_schedules[].type` | `str` | no | `push` | Type of `zrepl`(1) job. |
+| `zfs_snapshotting_schedules[].connect_raw` | `dict` | no | — | Raw `zrepl`(1) compliant `connect` configuration dictionary. |
 | `zfs_snapshotting_schedules[].datasets` | `list` of `str` | **yes** | — | List of ZFS datasets included in this replication job. |
 | `zfs_snapshotting_schedules[].snapshotting` | `str` | no | `periodic` | Snapshotting mode for the job. |
 | `zfs_snapshotting_schedules[].prefix` | `str` | no | — | Snapshot name prefix (defaults to `<name>_`). |
 | `zfs_snapshotting_schedules[].interval` | `str` | **yes** | — | Periodic snapshotting interval. |
-| `zfs_snapshotting_schedules[].send` | `dict` | no | `{"send_properties": true}` | `zrepl`(8) send options dictionary. |
+| `zfs_snapshotting_schedules[].send` | `dict` | no | `{"send_properties": true}` | `zrepl`(1) send options dictionary. |
 | `zfs_snapshotting_schedules[].pruning` | `dict` | **yes** | — | Sender and receiver snapshot pruning policies. |
-| `zfs_snapshotting_schedules[].pruning.sender_raw` | `raw` | no | — | Custom `zrepl`(8) compliant `keep_sender` pruning policy list/object. |
-| `zfs_snapshotting_schedules[].pruning.sender_grid` | `str` | no | — | `zrepl`(8) grid retention expression for sender snapshots (required if `sender_raw` is omitted). |
-| `zfs_snapshotting_schedules[].pruning.receiver_raw` | `raw` | no | — | Custom `zrepl`(8) compliant `keep_receiver` pruning policy list/object. |
-| `zfs_snapshotting_schedules[].pruning.receiver_grid` | `str` | no | — | `zrepl`(8) grid retention expression for receiver snapshots (required if `receiver_raw` is omitted). |
-| `zfs_replication_monitoring_schedule` | `dict` | no | `{"minute": "*/15"}` | `ansible.builtin.cron` schedule for checking `zrepl`(8) snapshotting and replication health. |
+| `zfs_snapshotting_schedules[].pruning.sender_raw` | `raw` | no | — | Custom `zrepl`(1) compliant `keep_sender` pruning policy list/object. |
+| `zfs_snapshotting_schedules[].pruning.sender_grid` | `str` | no | — | `zrepl`(1) grid retention expression for sender snapshots (required if `sender_raw` is omitted). |
+| `zfs_snapshotting_schedules[].pruning.receiver_raw` | `raw` | no | — | Custom `zrepl`(1) compliant `keep_receiver` pruning policy list/object. |
+| `zfs_snapshotting_schedules[].pruning.receiver_grid` | `str` | no | — | `zrepl`(1) grid retention expression for receiver snapshots (required if `receiver_raw` is omitted). |
+| `zfs_replication_monitoring_schedule` | `dict` | no | `{"minute": "*/15"}` | `ansible.builtin.cron` schedule for checking `zrepl`(1) snapshotting and replication health. |
 | `zfs_replication_monitoring_schedule.minute` | `str` | no | — | Minute specification. |
 | `zfs_replication_monitoring_schedule.hour` | `str` | no | — | Hour specification. |
 | `zfs_replication_monitoring_schedule.day` | `str` | no | — | Day-of-the-month specification. |
@@ -208,7 +206,7 @@ ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags monitori
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(8) snapshotting & replication. See `main:zfs_replication_user` for a detailed description of the available options. |
+| `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(1) snapshotting & replication. See `main:zfs_replication_user` for a detailed description of the available options. |
 
 ### Entrypoint: `zrepl_source`
 
@@ -216,8 +214,8 @@ ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags monitori
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(8) snapshotting & replication. See `main:zfs_replication_user` for a detailed explanation. |
-| `zfs_replication_monitoring_schedule` | `dict` | no | — | Cron schedule dictionary for checking `zrepl`(8) snapshotting and replication health. See `main:zfs_replication_monitoring_schedule` for a detailed explanation. |
+| `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(1) snapshotting & replication. See `main:zfs_replication_user` for a detailed explanation. |
+| `zfs_replication_monitoring_schedule` | `dict` | no | — | Cron schedule dictionary for checking `zrepl`(1) snapshotting and replication health. See `main:zfs_replication_monitoring_schedule` for a detailed explanation. |
 
 ### Entrypoint: `zrepl_target`
 
@@ -225,7 +223,7 @@ ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags monitori
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(8) snapshotting & replication. See `main:zfs_replication_user` for a detailed explanation. |
+| `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(1) snapshotting & replication. See `main:zfs_replication_user` for a detailed explanation. |
 | `zfs_replication_target_dataset` | `str` | **yes** | — | Full ZFS dataset path on the receiver host that stores incoming replicated snapshots. |
 
 #### Example Usage

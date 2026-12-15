@@ -15,7 +15,13 @@
 - name: Gather local base fact
   ap_labs.freebsd_provisioning.localbase_facts:
   when: ansible_facts['localbase'] is not defined
-  tags: [localbase, facts]
+  tags: [localbase, facts, always]
+
+- name: Set Bastille prefix
+  ansible.builtin.set_fact:
+    bastille_prefix: "{{ bastille_prefix | default(ansible_facts['localbase'] ~ '/bastille', true) }}"
+  when: bastille_prefix is not defined
+  tags: [always]
 
 - name: Load OS version-specific role constants
   ansible.builtin.include_vars:

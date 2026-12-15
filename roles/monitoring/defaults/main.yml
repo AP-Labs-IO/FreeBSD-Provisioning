@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-monitoring_namespace: ap-labs
-monitoring_installation_directory: libexec
+monitoring_installation_directory: "{{ freebsd_provisioning_installation_directory | default('libexec') }}"
 
 monitoring_watchdogd_flags: --pretimeout 10 --pretimeout-action log,printf
 

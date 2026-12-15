@@ -22,7 +22,6 @@ Standalone Samba server with Avahi mDNS discovery.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `samba_server_sensitive_logging_disabled` | `bool` | no | `true` | Disable output logging for tasks handling sensitive information. |
 | `samba_server_version` | `int` | no | `424` | Samba port version suffix to install. |
 | `samba_server_workgroup` | `str` | **yes** | — | SMB workgroup name configured in `smb4.conf`(5). |
 | `samba_server_description` | `str` | no | `%h` | Server description string for `server string` in `smb4.conf`(5). |

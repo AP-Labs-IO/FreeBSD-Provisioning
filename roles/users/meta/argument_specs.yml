@@ -20,10 +20,6 @@ argument_specs:
         Creates and configures user accounts, groups, supplementary group memberships, user shell configuration files,
         SSH authorized keys, C(pw.conf)(5) ID bounds, and C(dma)(8) smarthost mail forwarding.
     options:
-      users_sensitive_logging_disabled:
-        type: bool
-        default: true
-        description: Disable output logging for tasks handling sensitive information.
       users_home_prefix:
         type: path
         default: /home
@@ -55,6 +51,7 @@ argument_specs:
           password:
             type: str
             required: true
+            no_log: true
             description: Plaintext or vault-encrypted password of the account.
           salt:
             type: str
@@ -152,11 +149,13 @@ argument_specs:
           TCP port of the outbound SMTP smarthost for C(dma)(8) (required when O(users_mail_forwarding_enabled) is true).
       users_smarthost_username:
         type: str
+        no_log: false
         description: >
           Authentication username and masquerade address for C(dma)(8) (required when O(users_mail_forwarding_enabled) is
           true).
       users_smarthost_password:
         type: str
+        no_log: false
         description: >
           Authentication password for O(users_smarthost_username) (required when O(users_mail_forwarding_enabled) is true).
       users_mail_aliases:

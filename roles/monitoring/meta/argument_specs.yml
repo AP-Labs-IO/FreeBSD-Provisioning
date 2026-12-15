@@ -24,12 +24,8 @@ argument_specs:
         type: str
         default: libexec
         description: >
-          Directory within C(user.localbase) where the C(<monitoring_namespace>/monitoring) tree is created for installation
-          of the role's scripts.
-      monitoring_namespace:
-        type: str
-        default: ap-labs
-        description: Collection's namespace directory under O(monitoring_installation_directory).
+          Directory within C(user.localbase) where the C(<freebsd_provisioning_installation_directory>/monitoring) tree
+          is created for installation of the role's scripts.
       monitoring_watchdogd_flags:
         type: str
         default: --pretimeout 10 --pretimeout-action log,printf

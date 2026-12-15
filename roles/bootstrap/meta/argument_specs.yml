@@ -24,10 +24,6 @@ argument_specs:
         This role needs to be run only once during a provisioning run, e.g. once per playbook, even when coupled with any
         combination of other roles from this collection.
     options:
-      bootstrap_sensitive_logging_disabled:
-        type: bool
-        default: true
-        description: Disable output logging for tasks handling sensitive information.
       bootstrap_use_latest_pkg_repository:
         type: bool
         default: true
@@ -90,6 +86,7 @@ argument_specs:
           password:
             type: str
             required: true
+            no_log: true
             description: Plaintext or vault-encrypted password of the account.
           salt:
             type: str

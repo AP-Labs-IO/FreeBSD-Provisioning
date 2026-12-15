@@ -13,7 +13,7 @@
 # limitations under the License.
 ---
 - name: Configure installation paths
-  tags: [installation-path, localbase, facts]
+  tags: [installation-path, localbase, facts, always]
   block:
     - name: Gather local base fact
       ap_labs.freebsd_provisioning.localbase_facts:
@@ -22,7 +22,7 @@
     - name: Set installation path
       ansible.builtin.set_fact:
         zfs_installation_path: >-
-          {{ ansible_facts['localbase'] }}/{{ zfs_installation_directory }}/{{ zfs_namespace }}/zfs
+          {{ ansible_facts['localbase'] | ap_labs.freebsd_provisioning.installation_path('zfs', zfs_installation_directory) }}
 
     - name: Create installation path
       ansible.builtin.file:
@@ -74,7 +74,6 @@
         mode: "0400"
         content: "{{ item.key }}"
       loop: "{{ zfs_encryption_datasets }}"
-      no_log: "{{ zfs_sensitive_logging_disabled }}"
 
     - name: Configure keylocation property
       community.general.zfs:
@@ -164,7 +163,7 @@
       tags: [alerts]
 
 - name: Configure zpool capacity monitoring
-  tags: [zpool, capacity]
+  tags: [zpool, capacity, monitoring]
   block:
     - name: Install zpool capacity monitoring script
       ansible.builtin.template:

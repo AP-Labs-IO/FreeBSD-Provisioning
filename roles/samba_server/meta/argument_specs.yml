@@ -20,10 +20,6 @@ argument_specs:
         Installs and configures a standalone Samba server with local user credentials management, with TCP/IP only networking
         (no NetBIOS support) and advertised over mDNS by Avahi, leveraging ZFS shadow copy and macOS C(vfs_fruit)(8) integration.
     options:
-      samba_server_sensitive_logging_disabled:
-        type: bool
-        default: true
-        description: Disable output logging for tasks handling sensitive information.
       samba_server_version:
         type: int
         default: 424
@@ -115,6 +111,7 @@ argument_specs:
           password:
             type: str
             required: true
+            no_log: true
             description: Password recorded for the user in Samba's password database.
     examples: |
 

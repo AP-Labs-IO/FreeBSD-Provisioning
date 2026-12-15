@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-bootstrap_sensitive_logging_disabled: true
 bootstrap_use_latest_pkg_repository: true
 bootstrap_core_packages:
   - shells/bash

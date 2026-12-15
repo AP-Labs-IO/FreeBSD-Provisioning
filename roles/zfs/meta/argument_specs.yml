@@ -18,25 +18,17 @@ argument_specs:
     description:
       - >
         Imports ZFS data pools, manages encrypted datasets, schedules C(zpool-scrub)(8) jobs, configures C(devd)(8) and
-        capacity alerting, tunes ARC memory limits, and sets up C(zrepl)(8) based snapshotting and replication.
+        capacity alerting, tunes ARC memory limits, and sets up C(zrepl)(1) based snapshotting and replication.
       - >
         Given this role's reliance on Apprise for notifications, it is recommended to run it after the ap_labs.freebsd_provisioning.monitoring
         role, even if a strict dependency on the latter is not declared.
     options:
-      zfs_sensitive_logging_disabled:
-        type: bool
-        default: true
-        description: Disable output logging for tasks handling sensitive information.
       zfs_installation_directory:
         type: str
         default: libexec
         description: >
-          Directory within C(user.localbase) where the C(<zfs_namespace>/zfs) tree is created for installation of the role's
-          scripts.
-      zfs_namespace:
-        type: str
-        default: ap-labs
-        description: Organization subdirectory under O(zfs_installation_directory).
+          Directory within C(user.localbase) where the C(<freebsd_provisioning_installation_directory>/zfs) tree is created
+          for installation of the role's scripts.
       zfs_data_pools:
         type: list
         elements: str
@@ -63,6 +55,7 @@ argument_specs:
           key:
             type: str
             required: true
+            no_log: true
             description: Raw encryption key for the dataset.
       zfs_create_data_pools_mnt_symlinks:
         type: bool
@@ -148,7 +141,7 @@ argument_specs:
         default:
           name: replicator
           group: replicator
-        description: User and group account used for C(zrepl)(8) snapshotting & replication.
+        description: User and group account used for C(zrepl)(1) snapshotting & replication.
         options:
           name:
             type: str
@@ -172,7 +165,7 @@ argument_specs:
         type: str
         required: true
         description:
-          - FQDN or IP address of the C(zrepl)(8) replication target host.
+          - FQDN or IP address of the C(zrepl)(1) replication target host.
           - SSH public keys for this host are expected to be found at the C(files/replication/known_hosts) path of the project using this role.
       zfs_replication_target_port:
         type: int
@@ -182,20 +175,20 @@ argument_specs:
         type: list
         elements: dict
         default: []
-        description: List of C(zrepl)(8) compliant snapshotting and push replication job definitions.
+        description: List of C(zrepl)(1) compliant snapshotting and push replication job definitions.
         options:
           name:
             type: str
             required: true
-            description: Name of the C(zrepl)(8) job.
+            description: Name of the C(zrepl)(1) job.
             example: hourly
           type:
             type: str
             default: push
-            description: Type of C(zrepl)(8) job.
+            description: Type of C(zrepl)(1) job.
           connect_raw:
             type: dict
-            description: Raw C(zrepl)(8) compliant C(connect) configuration dictionary.
+            description: Raw C(zrepl)(1) compliant C(connect) configuration dictionary.
           datasets:
             type: list
             elements: str
@@ -220,7 +213,7 @@ argument_specs:
             type: dict
             default:
               send_properties: true
-            description: C(zrepl)(8) send options dictionary.
+            description: C(zrepl)(1) send options dictionary.
             example:
               encrypted: "true"
               send_properties: "true"
@@ -231,25 +224,25 @@ argument_specs:
             options:
               sender_raw:
                 type: raw
-                description: Custom C(zrepl)(8) compliant C(keep_sender) pruning policy list/object.
+                description: Custom C(zrepl)(1) compliant C(keep_sender) pruning policy list/object.
               sender_grid:
                 type: str
                 description: >
-                  C(zrepl)(8) grid retention expression for sender snapshots (required if C(sender_raw) is omitted).
+                  C(zrepl)(1) grid retention expression for sender snapshots (required if C(sender_raw) is omitted).
                 example: 24x1h | 30x1d
               receiver_raw:
                 type: raw
-                description: Custom C(zrepl)(8) compliant C(keep_receiver) pruning policy list/object.
+                description: Custom C(zrepl)(1) compliant C(keep_receiver) pruning policy list/object.
               receiver_grid:
                 type: str
                 description: >
-                  C(zrepl)(8) grid retention expression for receiver snapshots (required if C(receiver_raw) is omitted).
+                  C(zrepl)(1) grid retention expression for receiver snapshots (required if C(receiver_raw) is omitted).
                 example: 30x1d
       zfs_replication_monitoring_schedule:
         type: dict
         default:
           minute: "*/15"
-        description: M(ansible.builtin.cron) schedule for checking C(zrepl)(8) snapshotting and replication health.
+        description: M(ansible.builtin.cron) schedule for checking C(zrepl)(1) snapshotting and replication health.
         options:
           minute:
             type: str
@@ -467,7 +460,7 @@ argument_specs:
       zfs_replication_user:
         type: dict
         description: >
-          User and group account used for C(zrepl)(8) snapshotting & replication. See O(main:zfs_replication_user) for a
+          User and group account used for C(zrepl)(1) snapshotting & replication. See O(main:zfs_replication_user) for a
           detailed description of the available options.
 
   zrepl_source:
@@ -483,12 +476,12 @@ argument_specs:
       zfs_replication_user:
         type: dict
         description: >
-          User and group account used for C(zrepl)(8) snapshotting & replication. See O(main:zfs_replication_user) for a
+          User and group account used for C(zrepl)(1) snapshotting & replication. See O(main:zfs_replication_user) for a
           detailed explanation.
       zfs_replication_monitoring_schedule:
         type: dict
         description: >
-          Cron schedule dictionary for checking C(zrepl)(8) snapshotting and replication health. See O(main:zfs_replication_monitoring_schedule)
+          Cron schedule dictionary for checking C(zrepl)(1) snapshotting and replication health. See O(main:zfs_replication_monitoring_schedule)
           for a detailed explanation.
 
   zrepl_target:
@@ -500,7 +493,7 @@ argument_specs:
       zfs_replication_user:
         type: dict
         description: >
-          User and group account used for C(zrepl)(8) snapshotting & replication. See O(main:zfs_replication_user) for a
+          User and group account used for C(zrepl)(1) snapshotting & replication. See O(main:zfs_replication_user) for a
           detailed explanation.
       zfs_replication_target_dataset:
         type: str
