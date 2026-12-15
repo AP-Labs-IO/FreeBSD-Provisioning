@@ -4,6 +4,35 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.1.0
+======
+
+Release Summary
+---------------
+
+Introduces a domain-specific Jinja2 filter plugin for role script installation paths, fine-grained argument specification ``no_log`` handling, resilient tag filtering for role setup tasks, and minor documentation and bug fixes.
+
+Minor Changes
+-------------
+
+- Add the ``ap_labs.freebsd_provisioning.installation_path`` Jinja2 filter plugin to standardize script installation paths under ``localbase``, make the collection namespace internal, and support collection-wide customization via ``freebsd_provisioning_installation_directory``.
+- Apply fine-grained ``no_log: true`` attributes directly to sensitive options in ``meta/argument_specs.yml`` instead of relying solely on coarse task-level logging suppression.
+- Tag role-critical initialization tasks (such as ``localbase`` fact gathering and installation path setup) with ``always`` so targeted ``--tags`` runs execute reliably without missing prerequisites.
+
+Bugfixes
+--------
+
+- Defer evaluation of ``bastille_prefix`` until after ``localbase`` facts are gathered to prevent early argument validation failures.
+- Various minor documentation updates and fixes across collection roles.
+
+New Plugins
+-----------
+
+Filter
+~~~~~~
+
+- ap_labs.freebsd_provisioning.installation_path - Compute the installation path for role\-bundled scripts.
+
 v1.0.4
 ======
 
