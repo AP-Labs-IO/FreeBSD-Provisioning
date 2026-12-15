@@ -18,7 +18,7 @@ from __future__ import annotations
 DOCUMENTATION = r'''
 ---
 module: localbase_facts
-short_description: Gather FreeBSD user.localbase sysctl as a fact
+short_description: Gather FreeBSD C(user.localbase) C(sysctl) as a fact
 description:
   - Queries the FreeBSD C(user.localbase) sysctl and exposes it as C(ansible_facts['localbase']).
 version_added: "1.0.0"
