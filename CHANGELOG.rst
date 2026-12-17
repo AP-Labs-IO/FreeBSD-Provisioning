@@ -4,6 +4,20 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.2.0
+======
+
+Release Summary
+---------------
+
+Adds version-gated runtime ``sysctl(8)`` filtering to the ``runtime`` role and restricts unprivileged kernel environment access on FreeBSD 15.2 and newer.
+
+Minor Changes
+-------------
+
+- runtime - Restrict unprivileged kernel environment reads via the ``security.bsd.unprivileged_kenv_read`` ``sysctl(8)`` tunable introduced in FreeBSD 15.2.
+- runtime - Support optional ``min_version`` constraints on security ``sysctl(8)`` tunables so newer kernel parameters are applied only on compatible FreeBSD releases.
+
 v1.1.0
 ======
 
