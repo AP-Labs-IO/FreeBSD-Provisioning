@@ -57,3 +57,7 @@ runtime_security_sysctls:
     - key: net.inet.tcp.drop_synfin
       value: 1
       description: Drop TCP packets with SYN+FIN bits set
+    - key: security.bsd.unprivileged_kenv_read
+      value: 0
+      description: Disable unprivileged access to kernel environment variables
+      min_version: "15.2"
