@@ -81,7 +81,7 @@ argument_specs:
             description: ZFS snapshot shadow copy configuration via C(vfs_shadow_copy2)(8).
             options:
               snapdir:
-                type: str
+                type: path
                 default: .zfs/snapshot
                 description: Relative path to the snapshots directory.
               format:

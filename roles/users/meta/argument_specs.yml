@@ -23,7 +23,7 @@ argument_specs:
       users_home_prefix:
         type: path
         default: /home
-        description: Base directory prefix where user home directories are created by default.
+        description: Base directory prefix path where user home directories are created by default.
       users_accounts:
         type: list
         elements: dict
@@ -109,7 +109,7 @@ argument_specs:
         description: List of shell configuration files to install for O(users_accounts).
         options:
           src:
-            type: str
+            type: path
             required: true
             description: Relative path within the project's C(files/shell) directory.
             example: bash_profile.prod

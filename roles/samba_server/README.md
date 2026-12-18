@@ -36,7 +36,7 @@ Standalone Samba server with Avahi mDNS discovery.
 | `samba_server_shares[].guests` | `str` | no | `no` *(choices: `yes`, `no`)* | Whether guest access is permitted on the share. |
 | `samba_server_shares[].time_machine` | `bool` | no | `false` | Advertise Apple Time Machine support for the share via `vfs_fruit`(8). |
 | `samba_server_shares[].shadow_copies` | `dict` | no | — | ZFS snapshot shadow copy configuration via `vfs_shadow_copy2`(8). |
-| `samba_server_shares[].shadow_copies.snapdir` | `str` | no | `.zfs/snapshot` | Relative path to the snapshots directory. |
+| `samba_server_shares[].shadow_copies.snapdir` | `path` | no | `.zfs/snapshot` | Relative path to the snapshots directory. |
 | `samba_server_shares[].shadow_copies.format` | `str` | **yes** | — | Snapshot timestamp format string for `shadow:format`. |
 | `samba_server_shares[].shadow_copies.sort` | `str` | no | `desc` *(choices: `asc`, `desc`)* | Sort order for shadow copies. |
 | `samba_server_shares[].shadow_copies.localtime` | `str` | no | `yes` *(choices: `yes`, `no`)* | Interpret snapshot timestamps in local time rather than UTC. |

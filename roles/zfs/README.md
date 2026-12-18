@@ -24,9 +24,9 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | :--- | :--- | :---: | :--- | :--- |
 | `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<freebsd_provisioning_installation_directory>/zfs` tree is created for installation of the role's scripts. |
 | `zfs_data_pools` | `list` of `str` | no | `[]` | List of ZFS data pool names to import if not already active. |
-| `zfs_encryption_keys_directory` | `path` | no | `/etc/zfs/keys` | Directory where ZFS dataset encryption keys are stored. |
+| `zfs_encryption_keys_directory` | `path` | no | `/etc/zfs/keys` | Path where ZFS dataset encryption keys are stored. |
 | `zfs_encryption_datasets[]` | `list` of `dict` | no | `[]` | List of encrypted ZFS datasets and keys. |
-| `zfs_encryption_datasets[].dataset` | `str` | **yes** | — | Full ZFS dataset path. |
+| `zfs_encryption_datasets[].dataset` | `str` | **yes** | — | Full ZFS dataset name. |
 | `zfs_encryption_datasets[].key` | `str` | **yes** | — | Raw encryption key for the dataset. |
 | `zfs_create_data_pools_mnt_symlinks` | `bool` | no | `false` | Create convenience symlinks under `/mnt/<pool>` pointing to each imported data pool's mountpoint. |
 | `zfs_pools_scrub_schedules[]` | `list` of `dict` | no | `[]` | `ansible.builtin.cron` schedules for the scrubbing of ZFS pools. |
@@ -231,7 +231,7 @@ ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags monitori
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(1) snapshotting & replication. See `main:zfs_replication_user` for a detailed explanation. |
-| `zfs_replication_target_dataset` | `str` | **yes** | — | Full ZFS dataset path on the receiver host that stores incoming replicated snapshots. |
+| `zfs_replication_target_dataset` | `str` | **yes** | — | Full ZFS dataset name on the receiver host that stores incoming replicated snapshots. |
 
 #### Example Usage
 

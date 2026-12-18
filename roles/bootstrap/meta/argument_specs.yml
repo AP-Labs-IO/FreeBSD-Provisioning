@@ -50,7 +50,7 @@ argument_specs:
         description: List of shell configuration files to install for the root account.
         options:
           src:
-            type: str
+            type: path
             required: true
             description: Relative path within the project's C(files/shell) directory.
             example: bash_profile.prod
