@@ -4,6 +4,27 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.3.0
+======
+
+Release Summary
+---------------
+
+Extends ``min_version`` release gating across all user-supplied loader, rc, and kernel tunable options, standardizes runtime kernel tunable variable naming, and introduces structured, composable task tags while preserving legacy tag compatibility.
+
+Minor Changes
+-------------
+
+- boot, nfs_client, nfs_server, runtime, zfs - Add optional ``min_version`` release constraints to all ``*_extra_loader_settings``, ``*_extra_rc_settings``, and ``*_extra_kernel_tunables`` dictionary items so version-specific settings are skipped cleanly on older FreeBSD releases.
+- boot, nfs_client, nfs_server, runtime, zfs - Standardize task tags around composable subsystem/scope combinations (``[loader, settings, base]``, ``[loader, settings, extra]``, ``[rc, settings, base]``, ``[rc, settings, extra]``, ``[kernel, tunables, base]``, and ``[kernel, tunables, extra]``) while retaining legacy tags (``config``, ``boot-time``, and ``runtime``) for backward compatibility.
+- nfs_client, nfs_server, runtime, zfs - Introduce ``*_extra_kernel_tunables`` variables as the standardized replacements for ``*_extra_kernel_settings``, falling back automatically to the legacy variable names when defined.
+
+Deprecated Features
+-------------------
+
+- boot, nfs_client, nfs_server, runtime, zfs - Legacy task tags ``config``, ``boot-time``, and ``runtime`` are deprecated in favor of the new composable ``loader``/``rc``/``kernel`` and ``settings``/``tunables`` tags.
+- nfs_client, nfs_server, runtime, zfs - ``*_extra_kernel_settings`` variables are deprecated in favor of ``*_extra_kernel_tunables`` and will be removed in a future major release.
+
 v1.2.0
 ======
 
