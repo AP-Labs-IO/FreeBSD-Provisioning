@@ -29,11 +29,20 @@
     value: "{{ item.value }}"
     sysctl_file: /boot/loader.conf
     reload: false
-  loop: "{{ boot_extra_loader_settings }}"
+  loop: >-
+    {{
+      (boot_extra_loader_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (
+        boot_extra_loader_settings
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
+        | list
+      )
+    }}
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, extra, config]
 
 - name: Configure keymap
   community.general.sysrc:
@@ -63,11 +72,20 @@
     name: "{{ item.key }}"
     state: present
     value: "{{ item.value }}"
-  loop: "{{ boot_extra_rc_settings }}"
+  loop: >-
+    {{
+      (boot_extra_rc_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (
+        boot_extra_rc_settings
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
+        | list
+      )
+    }}
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [rc, config]
+  tags: [rc, settings, extra, config]
 
 - name: Start ntpd
   ansible.builtin.service:

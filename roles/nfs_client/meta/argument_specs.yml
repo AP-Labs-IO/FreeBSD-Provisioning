@@ -30,6 +30,33 @@ argument_specs:
         type: list
         elements: dict
         default: []
+        description:
+          - Extra runtime kernel tunables to set via C(sysctl)(8).
+          - "DEPRECATED: Replaced by O(nfs_client_extra_kernel_tunables) for clearer terminology."
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the runtime kernel tunable.
+            example: vfs.nfs.debuglevel
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 1
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this tunable (skipped on older releases).
+            example: "15.2"
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Set NFS debug level to 1
+      nfs_client_extra_kernel_tunables:
+        type: list
+        elements: dict
+        default: []
         description: Extra runtime kernel tunables to set via C(sysctl)(8).
         options:
           key:
@@ -42,6 +69,11 @@ argument_specs:
             required: true
             description: Desired value for the kernel tunable.
             example: 1
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this tunable (skipped on older releases).
+            example: "15.2"
           description:
             type: str
             description: Human-readable description of the effect of recording the kernel tunable.
@@ -73,7 +105,7 @@ argument_specs:
 
       # Inventory (e.g. inventory/group_vars/jail-hosts.yml):
       ---
-      nfs_client_extra_kernel_settings:
+      nfs_client_extra_kernel_tunables:
         - key: vfs.nfs.debuglevel
           value: 1
           description: Set NFS debug level to 1

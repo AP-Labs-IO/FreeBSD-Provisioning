@@ -25,13 +25,20 @@ NFSv4-only server with numeric owner mapping and TCP transport.
 | `nfs_server_extra_loader_settings[]` | `list` of `dict` | no | `[]` | Extra `loader`(8) settings to configure via `sysctl`(8). |
 | `nfs_server_extra_loader_settings[].key` | `str` | **yes** | — | Name of the loader setting. |
 | `nfs_server_extra_loader_settings[].value` | `raw` | **yes** | — | Value for the loader setting. |
+| `nfs_server_extra_loader_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this setting (skipped on older releases). |
 | `nfs_server_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
 | `nfs_server_nfsd_flags` | `str` | no | `-t` | Base command-line flags passed to `nfsd`(8). The --maxthreads option is automatically appended to `nfs_server_nfsd_flags` with a value computed by the expression 32*{{ ansible_facts['processor_count'] }}. |
 | `nfs_server_exports_file_path` | `path` | no | `nfs_server/exports` | Path within the project's `files` directory to the `exports`(5) file to install. |
-| `nfs_server_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `nfs_server_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `nfs_server_extra_kernel_tunables` for clearer terminology. |
 | `nfs_server_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `nfs_server_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `nfs_server_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `nfs_server_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
+| `nfs_server_extra_kernel_tunables[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `nfs_server_extra_kernel_tunables[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `nfs_server_extra_kernel_tunables[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `nfs_server_extra_kernel_tunables[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
+| `nfs_server_extra_kernel_tunables[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 
 #### Example Usage
 
@@ -43,7 +50,7 @@ nfs_server_extra_loader_settings:
     value: 65536
     description: Set the number of network mbuf clusters
 
-nfs_server_extra_kernel_settings:
+nfs_server_extra_kernel_tunables:
   - key: vfs.nfsd.enable_stringtouid
     value: 1
     description: Use numeric owner names

@@ -24,10 +24,16 @@ Runtime kernel security and tunables.
 | `runtime_somaxconn_size` | `int` | no | `2048` | Maximum pending socket connections queue size (`kern.ipc.soacceptqueue` `sysctl`(8)). |
 | `runtime_kq_calloutmax` | `int` | no | `150000` | Maximum number of callouts allocated for `kqueue`(2) (`kern.kq_calloutmax` `sysctl`(8)). |
 | `runtime_mac_do_rules` | `str` | no | — | `mac_do`(4) policy rule string applied to the `security.mac.do.rules` `sysctl`(8) when the `mac_do` kernel module is loaded. |
-| `runtime_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `runtime_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `runtime_extra_kernel_tunables` for clearer terminology. |
 | `runtime_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `runtime_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `runtime_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `runtime_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
+| `runtime_extra_kernel_tunables[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `runtime_extra_kernel_tunables[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `runtime_extra_kernel_tunables[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `runtime_extra_kernel_tunables[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
+| `runtime_extra_kernel_tunables[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 
 #### Example Usage
 
@@ -36,7 +42,7 @@ Runtime kernel security and tunables.
 ---
 runtime_mac_do_rules: gid=0>uid=0,gid=*,+gid=*
 
-runtime_extra_kernel_settings:
+runtime_extra_kernel_tunables:
   - key: kern.ipc.somaxconn
     value: 4096
     description: Increase the pending socket connection queue size
