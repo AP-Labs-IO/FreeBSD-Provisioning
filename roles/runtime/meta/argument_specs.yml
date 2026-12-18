@@ -37,6 +37,33 @@ argument_specs:
         type: list
         elements: dict
         default: []
+        description:
+          - Extra runtime kernel tunables to set via C(sysctl)(8).
+          - "DEPRECATED: Replaced by O(runtime_extra_kernel_tunables) for clearer terminology."
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the runtime kernel tunable.
+            example: kern.ipc.somaxconn
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 4096
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this tunable (skipped on older releases).
+            example: "15.2"
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Increase the pending socket connection queue size to 4096
+      runtime_extra_kernel_tunables:
+        type: list
+        elements: dict
+        default: []
         description: Extra runtime kernel tunables to set via C(sysctl)(8).
         options:
           key:
@@ -64,7 +91,7 @@ argument_specs:
       ---
       runtime_mac_do_rules: gid=0>uid=0,gid=*,+gid=*
 
-      runtime_extra_kernel_settings:
+      runtime_extra_kernel_tunables:
         - key: kern.ipc.somaxconn
           value: 4096
           description: Increase the pending socket connection queue size

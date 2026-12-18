@@ -23,11 +23,16 @@ NFS client & shares.
 | :--- | :--- | :---: | :--- | :--- |
 | `nfs_client_access_cache` | `int` | no | `5` | NFS access results cache timeout in seconds (`nfs_access_cache` `rc.conf`(5) setting). |
 | `nfs_client_bufpackets` | `int` | no | `64` | NFS client buffer packets setting (`nfs_bufpackets` `rc.conf`(5) setting). |
-| `nfs_client_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `nfs_client_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `nfs_client_extra_kernel_tunables` for clearer terminology. |
 | `nfs_client_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `nfs_client_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
 | `nfs_client_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `nfs_client_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
+| `nfs_client_extra_kernel_tunables[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
+| `nfs_client_extra_kernel_tunables[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `nfs_client_extra_kernel_tunables[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `nfs_client_extra_kernel_tunables[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
+| `nfs_client_extra_kernel_tunables[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 | `nfs_client_shares[]` | `list` of `dict` | **yes** | — | List of NFS shares to mount via `/etc/fstab`. |
 | `nfs_client_shares[].host` | `str` | **yes** | — | Hostname or IP address of the NFS server. |
 | `nfs_client_shares[].src` | `path` | **yes** | — | Exported path of the NFS share. |
@@ -39,7 +44,7 @@ NFS client & shares.
 ```yaml
 # Inventory (e.g. inventory/group_vars/jail-hosts.yml):
 ---
-nfs_client_extra_kernel_settings:
+nfs_client_extra_kernel_tunables:
   - key: vfs.nfs.debuglevel
     value: 1
     description: Set NFS debug level to 1
