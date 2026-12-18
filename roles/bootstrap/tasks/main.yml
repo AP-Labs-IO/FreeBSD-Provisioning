@@ -50,7 +50,7 @@
 - name: Add root SSH key
   ansible.posix.authorized_key:
     user: root
-    key: "{{ lookup('ansible.builtin.file', 'keys/root_ed25519.pub') }}"
+    key: "{{ lookup('ansible.builtin.file', botstrap_root_ssh_key_pubfile) }}"
   tags: [ssh, keys]
 
 - name: Configure SSH
