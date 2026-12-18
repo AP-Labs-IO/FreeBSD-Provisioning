@@ -25,12 +25,14 @@ Loader and early `rc`(8) configurations.
 | `boot_extra_loader_settings[]` | `list` of `dict` | no | `[]` | Extra `loader`(8) settings to configure via `sysctl`(8). |
 | `boot_extra_loader_settings[].key` | `str` | **yes** | — | Name of the loader setting. |
 | `boot_extra_loader_settings[].value` | `raw` | **yes** | — | Value for the loader setting. |
+| `boot_extra_loader_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this setting (skipped on older releases). |
 | `boot_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
 | `boot_keymap` | `str` | **yes** | — | Desired system console keymap. |
 | `boot_timezone` | `str` | **yes** | — | Desired system timezone. |
 | `boot_extra_rc_settings[]` | `list` of `dict` | no | `[]` | Extra early `rc.conf`(5) settings that require a reboot. |
 | `boot_extra_rc_settings[].key` | `str` | **yes** | — | Name of the `rc.conf`(5) setting. |
 | `boot_extra_rc_settings[].value` | `raw` | **yes** | — | Desired value for the setting. |
+| `boot_extra_rc_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this setting (skipped on older releases). |
 | `boot_extra_rc_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the `rc.conf`(5) setting. |
 | `boot_moused_enabled` | `bool` | no | `true` | Enable and start the console mouse daemon (`moused`(8)). |
 | `boot_efi_partition` | `path` | no | `/dev/gpt/efiboot0` | Device path of the EFI system partition mounted at `/boot/efi`. |

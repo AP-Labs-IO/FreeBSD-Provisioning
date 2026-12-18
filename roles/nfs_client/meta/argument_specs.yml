@@ -42,6 +42,11 @@ argument_specs:
             required: true
             description: Desired value for the kernel tunable.
             example: 1
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this tunable (skipped on older releases).
+            example: "15.2"
           description:
             type: str
             description: Human-readable description of the effect of recording the kernel tunable.

@@ -79,6 +79,7 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | `zfs_extra_loader_settings[]` | `list` of `dict` | no | `[]` | Extra `loader`(8) settings to configure via `sysctl`(8). |
 | `zfs_extra_loader_settings[].key` | `str` | **yes** | — | Name of the loader setting. |
 | `zfs_extra_loader_settings[].value` | `raw` | **yes** | — | Value for the loader setting. |
+| `zfs_extra_loader_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this setting (skipped on older releases). |
 | `zfs_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
 | `zfs_services_memory_allocation` | `float` | no | `0` | Memory in GiB reserved for hosted services and excluded from ZFS ARC sizing. |
 | `zfs_host_memory_reservation` | `float` | no | `0` | Memory in GiB reserved for general host overhead and excluded from ZFS ARC sizing. If this variable and `zfs_services_memory_allocation` are left at their default values (`0`), the corresponding `vfs.zfs.arc.max` & `vfs.zfs.arc.min` `sysctl`(8) tunables are left at their corresponding defaults (`0` in each case), which enables OpenZFS' dynamic ARC management. |
@@ -87,6 +88,7 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | `zfs_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
 | `zfs_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `zfs_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `zfs_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `zfs_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 
 #### Example Usage

@@ -26,6 +26,7 @@ NFS client & shares.
 | `nfs_client_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
 | `nfs_client_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `nfs_client_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `nfs_client_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `nfs_client_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 | `nfs_client_shares[]` | `list` of `dict` | **yes** | — | List of NFS shares to mount via `/etc/fstab`. |
 | `nfs_client_shares[].host` | `str` | **yes** | — | Hostname or IP address of the NFS server. |

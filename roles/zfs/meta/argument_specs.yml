@@ -289,6 +289,11 @@ argument_specs:
             required: true
             description: Value for the loader setting.
             example: avx2
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this setting (skipped on older releases).
+            example: "15.2"
           description:
             type: str
             description: Human-readable description of the effect of recording the loader setting.
@@ -334,6 +339,11 @@ argument_specs:
             required: true
             description: Desired value for the kernel tunable.
             example: 5
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this tunable (skipped on older releases).
+            example: "15.2"
           description:
             type: str
             description: Human-readable description of the effect of recording the kernel tunable.

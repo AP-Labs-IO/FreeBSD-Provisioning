@@ -85,7 +85,16 @@
     name: "{{ item.key }}"
     state: present
     value: "{{ item.value }}"
-  loop: "{{ runtime_extra_kernel_settings }}"
+  loop: >-
+    {{
+      (runtime_extra_kernel_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (
+        runtime_extra_kernel_settings
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
+        | list
+      )
+    }}
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   tags: [kernel, config]
