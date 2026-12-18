@@ -42,7 +42,7 @@
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, extra, config]
 
 - name: Configure keymap
   community.general.sysrc:
@@ -85,7 +85,7 @@
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [rc, config]
+  tags: [rc, settings, extra, config]
 
 - name: Start ntpd
   ansible.builtin.service:

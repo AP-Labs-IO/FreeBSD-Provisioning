@@ -195,7 +195,7 @@
   ansible.builtin.import_tasks: zrepl_source.yml
   tags: [snapshotting, replication, config, source]
 
-- name: Configure base boot-time settings
+- name: Configure base loader settings
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -215,7 +215,7 @@
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [config, boot-time]
+  tags: [loader, settings, base, config, boot-time]
 
 - name: Configure extra loader settings
   ansible.posix.sysctl:
@@ -237,9 +237,9 @@
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, extra, config]
 
-- name: Configure base runtime settings
+- name: Configure base kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -266,9 +266,9 @@
       }}
     arc_max_bytes: "{{ ((arc_max_gb | float) * (gb_to_bytes | int)) | int }}"
     arc_min_bytes: "{{ ((arc_max_bytes | int) * (zfs_arc_min_multiplier | float)) | int }}"
-  tags: [config, runtime]
+  tags: [kernel, tunables, base, config, runtime]
 
-- name: Configure extra kernel settings
+- name: Configure extra kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -285,7 +285,7 @@
     }}
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
-  tags: [kernel, config]
+  tags: [kernel, tunables, extra, config]
 
 - name: Install packages
   community.general.pkgng:

@@ -28,7 +28,7 @@
         state: present
         value: "{{ nfs_client_bufpackets }}"
 
-- name: Configure base kernel settings
+- name: Configure base kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -39,9 +39,9 @@
       description: Send numeric owner_names
   loop_control:
     label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
-  tags: [kernel, config]
+  tags: [kernel, tunables, base, config]
 
-- name: Configure extra kernel settings
+- name: Configure extra kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -58,7 +58,7 @@
     }}
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
-  tags: [kernel, config]
+  tags: [kernel, tunables, extra, config]
 
 - name: Mount NFS shares
   ansible.posix.mount:

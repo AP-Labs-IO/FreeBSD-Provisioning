@@ -29,7 +29,7 @@
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, base, config]
 
 - name: Configure extra loader settings
   ansible.posix.sysctl:
@@ -51,9 +51,9 @@
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, extra, config]
 
-- name: Configure base kernel settings
+- name: Configure base kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -79,9 +79,9 @@
   vars:
     mb_to_bytes: "{{ 1024 * 1024 }}"
     drc_high_watermark: "{{ (((ansible_facts['memtotal_mb'] | int) * (mb_to_bytes | int) * 0.015) // 64) | int }}"
-  tags: [kernel, config]
+  tags: [kernel, tunables, base, config]
 
-- name: Configure extra kernel settings
+- name: Configure extra kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -98,7 +98,7 @@
     }}
   loop_control:
     label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
-  tags: [kernel, config]
+  tags: [kernel, tunables, extra, config]
 
 - name: Configure nfsd
   notify: Restart nfsd
