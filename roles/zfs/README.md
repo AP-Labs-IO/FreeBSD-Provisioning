@@ -85,7 +85,7 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | `zfs_host_memory_reservation` | `float` | no | `0` | Memory in GiB reserved for general host overhead and excluded from ZFS ARC sizing. If this variable and `zfs_services_memory_allocation` are left at their default values (`0`), the corresponding `vfs.zfs.arc.max` & `vfs.zfs.arc.min` `sysctl`(8) tunables are left at their corresponding defaults (`0` in each case), which enables OpenZFS' dynamic ARC management. |
 | `zfs_arc_min_multiplier` | `float` | no | `0.25` | Fraction (`0` to `1`) of computed `vfs.zfs.arc.max` assigned to `vfs.zfs.arc.min` when manual ARC sizing is active. This setting has no effect if both `zfs_services_memory_allocation` & `zfs_host_memory_reservation` are `0`. |
 | `zfs_file_timestamp_precision` | `int` | no | `3` | File timestamp precision mode (`vfs.timestamp_precision` `sysctl`(8)). |
-| `zfs_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `zfs_extra_kernel_tunables` for clearer terminology. |
+| `zfs_extra_kernel_settings[]` | `list` of `dict` | no | — | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `zfs_extra_kernel_tunables` for clearer terminology. |
 | `zfs_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `zfs_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
 | `zfs_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |

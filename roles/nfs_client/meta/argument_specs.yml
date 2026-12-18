@@ -29,7 +29,6 @@ argument_specs:
       nfs_client_extra_kernel_settings:
         type: list
         elements: dict
-        default: []
         description:
           - Extra runtime kernel tunables to set via C(sysctl)(8).
           - "DEPRECATED: Replaced by O(nfs_client_extra_kernel_tunables) for clearer terminology."
