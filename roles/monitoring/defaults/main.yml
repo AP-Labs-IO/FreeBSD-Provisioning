@@ -17,7 +17,7 @@ monitoring_installation_directory: "{{ freebsd_provisioning_installation_directo
 monitoring_watchdogd_flags: --pretimeout 10 --pretimeout-action log,printf
 
 monitoring_smartd_poll_interval: 300
-monitoring_smartd_alert_recipient: root
+monitoring_smartd_alerts_recipient: "{{ monitoring_smartd_alert_recipient | default('root') }}"
 
 monitoring_smartd_drivedb_update_schedule:
   special_time: weekly
