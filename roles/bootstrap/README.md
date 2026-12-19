@@ -80,5 +80,5 @@ ansible-doc -t role ap_labs.freebsd_provisioning.bootstrap
 
 ## Dependencies
 
-* SSH key of type `ed25519` located at the the top-level `files/keys/root_ed25519.pub` path.
+* SSH public key for the root user located at the `files/<bootstrap_root_ssh_key_pubfile>` path.
 * SSH key for the Ansible administrator user, located at a  `files/keys/{{ bootstrap_ansible_user.name }}_{{ bootstrap_ansible_user.type }}.pub` path.
