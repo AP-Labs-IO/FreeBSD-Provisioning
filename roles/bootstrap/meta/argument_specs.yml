@@ -24,6 +24,10 @@ argument_specs:
         This role needs to be run only once during a provisioning run, e.g. once per playbook, even when coupled with any
         combination of other roles from this collection.
     options:
+      botstrap_root_ssh_key_pubfile:
+        type: path
+        default: keys/root_ed25519.pub
+        description: Path to root's SSH public key file within the project's C(files) directory.
       bootstrap_use_latest_pkg_repository:
         type: bool
         default: true
@@ -50,7 +54,7 @@ argument_specs:
         description: List of shell configuration files to install for the root account.
         options:
           src:
-            type: str
+            type: path
             required: true
             description: Relative path within the project's C(files/shell) directory.
             example: bash_profile.prod

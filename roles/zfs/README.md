@@ -24,9 +24,9 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | :--- | :--- | :---: | :--- | :--- |
 | `zfs_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<freebsd_provisioning_installation_directory>/zfs` tree is created for installation of the role's scripts. |
 | `zfs_data_pools` | `list` of `str` | no | `[]` | List of ZFS data pool names to import if not already active. |
-| `zfs_encryption_keys_directory` | `path` | no | `/etc/zfs/keys` | Directory where ZFS dataset encryption keys are stored. |
+| `zfs_encryption_keys_directory` | `path` | no | `/etc/zfs/keys` | Path where ZFS dataset encryption keys are stored. |
 | `zfs_encryption_datasets[]` | `list` of `dict` | no | `[]` | List of encrypted ZFS datasets and keys. |
-| `zfs_encryption_datasets[].dataset` | `str` | **yes** | — | Full ZFS dataset path. |
+| `zfs_encryption_datasets[].dataset` | `str` | **yes** | — | Full ZFS dataset name. |
 | `zfs_encryption_datasets[].key` | `str` | **yes** | — | Raw encryption key for the dataset. |
 | `zfs_create_data_pools_mnt_symlinks` | `bool` | no | `false` | Create convenience symlinks under `/mnt/<pool>` pointing to each imported data pool's mountpoint. |
 | `zfs_pools_scrub_schedules[]` | `list` of `dict` | no | `[]` | `ansible.builtin.cron` schedules for the scrubbing of ZFS pools. |
@@ -85,7 +85,7 @@ OpenZFS pool and datasets management, snapshotting and replication.
 | `zfs_host_memory_reservation` | `float` | no | `0` | Memory in GiB reserved for general host overhead and excluded from ZFS ARC sizing. If this variable and `zfs_services_memory_allocation` are left at their default values (`0`), the corresponding `vfs.zfs.arc.max` & `vfs.zfs.arc.min` `sysctl`(8) tunables are left at their corresponding defaults (`0` in each case), which enables OpenZFS' dynamic ARC management. |
 | `zfs_arc_min_multiplier` | `float` | no | `0.25` | Fraction (`0` to `1`) of computed `vfs.zfs.arc.max` assigned to `vfs.zfs.arc.min` when manual ARC sizing is active. This setting has no effect if both `zfs_services_memory_allocation` & `zfs_host_memory_reservation` are `0`. |
 | `zfs_file_timestamp_precision` | `int` | no | `3` | File timestamp precision mode (`vfs.timestamp_precision` `sysctl`(8)). |
-| `zfs_extra_kernel_settings[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `zfs_extra_kernel_tunables` for clearer terminology. |
+| `zfs_extra_kernel_settings[]` | `list` of `dict` | no | — | Extra runtime kernel tunables to set via `sysctl`(8). DEPRECATED: Replaced by `zfs_extra_kernel_tunables` for clearer terminology. |
 | `zfs_extra_kernel_settings[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
 | `zfs_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
 | `zfs_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
@@ -231,7 +231,7 @@ ansible-playbook -v --diff -i inventory/nas.yml --tags bootstrap --tags monitori
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `zfs_replication_user` | `dict` | no | — | User and group account used for `zrepl`(1) snapshotting & replication. See `main:zfs_replication_user` for a detailed explanation. |
-| `zfs_replication_target_dataset` | `str` | **yes** | — | Full ZFS dataset path on the receiver host that stores incoming replicated snapshots. |
+| `zfs_replication_target_dataset` | `str` | **yes** | — | Full ZFS dataset name on the receiver host that stores incoming replicated snapshots. |
 
 #### Example Usage
 

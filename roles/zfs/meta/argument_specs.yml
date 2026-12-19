@@ -40,7 +40,7 @@ argument_specs:
       zfs_encryption_keys_directory:
         type: path
         default: /etc/zfs/keys
-        description: Directory where ZFS dataset encryption keys are stored.
+        description: Path where ZFS dataset encryption keys are stored.
       zfs_encryption_datasets:
         type: list
         elements: dict
@@ -50,7 +50,7 @@ argument_specs:
           dataset:
             type: str
             required: true
-            description: Full ZFS dataset path.
+            description: Full ZFS dataset name.
             example: tank/projects/project-a
           key:
             type: str
@@ -326,7 +326,6 @@ argument_specs:
       zfs_extra_kernel_settings:
         type: list
         elements: dict
-        default: []
         description:
           - Extra runtime kernel tunables to set via C(sysctl)(8).
           - "DEPRECATED: Replaced by O(zfs_extra_kernel_tunables) for clearer terminology."
@@ -535,7 +534,7 @@ argument_specs:
       zfs_replication_target_dataset:
         type: str
         required: true
-        description: Full ZFS dataset path on the receiver host that stores incoming replicated snapshots.
+        description: Full ZFS dataset name on the receiver host that stores incoming replicated snapshots.
     examples: |
 
       # Inventory (e.g. inventory/host_vars/replication.yml):

@@ -24,7 +24,8 @@ System and services health monitoring.
 | `monitoring_installation_directory` | `str` | no | `libexec` | Directory within `user.localbase` where the `<freebsd_provisioning_installation_directory>/monitoring` tree is created for installation of the role's scripts. |
 | `monitoring_watchdogd_flags` | `str` | no | `--pretimeout 10 --pretimeout-action log,printf` | Launch flags for the `watchdogd`(8) service. |
 | `monitoring_smartd_poll_interval` | `int` | no | `300` | Disk polling interval in seconds for `smartd`(8). |
-| `monitoring_smartd_alert_recipient` | `str` | no | `root` | Email recipient for `smartd`(8) alerts. |
+| `monitoring_smartd_alert_recipient` | `str` | no | — | User recipient of `smartd`(8) alerts. DEPRECATED: Replaced by `monitoring_smartd_alerts_recipient` for clearer terminology. |
+| `monitoring_smartd_alerts_recipient` | `str` | no | `root` | User recipient of `smartd`(8) alerts. |
 | `monitoring_smartd_drivedb_update_schedule` | `dict` | no | `{"special_time": "weekly"}` | `ansible.builtin.cron` schedule for the `smartd`(8) `drivedb` update job. |
 | `monitoring_smartd_drivedb_update_schedule.minute` | `str` | no | — | Minute specification. |
 | `monitoring_smartd_drivedb_update_schedule.hour` | `str` | no | — | Hour specification. |

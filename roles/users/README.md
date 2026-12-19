@@ -21,7 +21,7 @@ Users & groups management, SSH keys, dotfiles, and dma(8) mail forwarding.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `users_home_prefix` | `path` | no | `/home` | Base directory prefix where user home directories are created by default. |
+| `users_home_prefix` | `path` | no | `/home` | Base directory prefix path where user home directories are created by default. |
 | `users_accounts[]` | `list` of `dict` | no | `[]` | List of user accounts to create and configure. |
 | `users_accounts[].name` | `str` | **yes** | — | Login username. |
 | `users_accounts[].uid` | `int` | no | — | User ID. Defaults to the next available UID if not specified. |
@@ -38,7 +38,7 @@ Users & groups management, SSH keys, dotfiles, and dma(8) mail forwarding.
 | `users_extra_group_memberships[].user` | `str` | **yes** | — | Target username. |
 | `users_extra_group_memberships[].groups` | `list` of `str` | **yes** | — | List of supplementary groups to append to the user. |
 | `users_shell_config_files[]` | `list` of `dict` | no | `[]` | List of shell configuration files to install for `users_accounts`. |
-| `users_shell_config_files[].src` | `str` | **yes** | — | Relative path within the project's `files/shell` directory. |
+| `users_shell_config_files[].src` | `path` | **yes** | — | Relative path within the project's `files/shell` directory. |
 | `users_shell_config_files[].dest` | `str` | no | — | Destination relative filename without the leading dot. Defaults to the `users_shell_config_files[].src` value if not specified. |
 | `users_minuid` | `int` | no | `1000` | Minimum UID for `pw`(8) (`minuid` in `/etc/pw.conf`). |
 | `users_maxuid` | `int` | no | `9999` | Maximum UID for `pw`(8) (`maxuid` in `/etc/pw.conf`). |

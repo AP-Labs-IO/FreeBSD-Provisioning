@@ -36,8 +36,13 @@ argument_specs:
         description: Disk polling interval in seconds for C(smartd)(8).
       monitoring_smartd_alert_recipient:
         type: str
+        description:
+          - User recipient of C(smartd)(8) alerts.
+          - "DEPRECATED: Replaced by O(monitoring_smartd_alerts_recipient) for clearer terminology."
+      monitoring_smartd_alerts_recipient:
+        type: str
         default: root
-        description: Email recipient for C(smartd)(8) alerts.
+        description: User recipient of C(smartd)(8) alerts.
       monitoring_smartd_drivedb_update_schedule:
         type: dict
         default:
