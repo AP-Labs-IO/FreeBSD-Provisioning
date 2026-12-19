@@ -4,6 +4,19 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.4.1
+======
+
+Release Summary
+---------------
+
+Minor documentation improvements.
+
+Minor Changes
+-------------
+
+- bootstrap - Update and correct documentation describing SSH public key file dependencies.
+
 v1.4.0
 ======
 

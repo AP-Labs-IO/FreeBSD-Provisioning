@@ -191,3 +191,12 @@ releases:
     fragments:
       - 1.4.0-release.yml
     release_date: '2026-12-18'
+  1.4.1:
+    changes:
+      minor_changes:
+        - bootstrap - Update and correct documentation describing SSH public key file
+          dependencies.
+      release_summary: Minor documentation improvements.
+    fragments:
+      - 1.4.1-release.yml
+    release_date: '2026-12-19'
