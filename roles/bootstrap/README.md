@@ -15,7 +15,7 @@ Host bootstrapping for SSH key based Ansible management.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `botstrap_root_ssh_key_pubfile` | `path` | no | `keys/root_ed25519.pub` | Path to root's SSH public key file within the project's `files` directory. |
+| `bootstrap_root_ssh_key_pubfile` | `path` | no | `keys/root_ed25519.pub` | Path to root's SSH public key file within the project's `files` directory. |
 | `bootstrap_use_latest_pkg_repository` | `bool` | no | `true` | Use the "latest" ports pkg repository. |
 | `bootstrap_core_packages` | `list` of `str` | no | `["shells/bash", "shells/bash-completion", "shells/bash-completion-freebsd", "shells/bash-completion-zfs"]` | List of core packages to install during node bootstrapping. |
 | `bootstrap_toor_shell` | `str` | no | — | Login shell for the `toor` user (defaults to `<localbase>/bin/bash`, with `localbase` being the local base directory of the target node, as determined by the `user.localbase` `sysctl`(8)). |

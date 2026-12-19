@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-botstrap_root_ssh_key_pubfile: keys/root_ed25519.pub
+bootstrap_root_ssh_key_pubfile: keys/root_ed25519.pub
 bootstrap_use_latest_pkg_repository: true
 bootstrap_core_packages:
   - shells/bash

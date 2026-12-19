@@ -24,7 +24,7 @@ argument_specs:
         This role needs to be run only once during a provisioning run, e.g. once per playbook, even when coupled with any
         combination of other roles from this collection.
     options:
-      botstrap_root_ssh_key_pubfile:
+      bootstrap_root_ssh_key_pubfile:
         type: path
         default: keys/root_ed25519.pub
         description: Path to root's SSH public key file within the project's C(files) directory.
