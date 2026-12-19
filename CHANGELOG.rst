@@ -4,6 +4,31 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.4.0
+======
+
+Release Summary
+---------------
+
+Makes the root SSH public key path configurable during node bootstrapping, standardizes the ``smartd(8)`` alert recipient variable name, and refines argument specification defaults and ``path`` type definitions across roles.
+
+Minor Changes
+-------------
+
+- bootstrap - Introduce ``bootstrap_root_ssh_key_pubfile`` (defaulting to ``keys/root_ed25519.pub`` relative to the consuming project's ``files`` directory) to allow customizing the root SSH public key path.
+- monitoring - Introduce ``monitoring_smartd_alerts_recipient`` as the standardized replacement for ``monitoring_smartd_alert_recipient``, falling back automatically to the legacy variable when defined.
+
+Deprecated Features
+-------------------
+
+- monitoring - ``monitoring_smartd_alert_recipient`` is deprecated in favor of ``monitoring_smartd_alerts_recipient`` and will be removed in a future major release.
+
+Bugfixes
+--------
+
+- Align ``type: path`` declarations and descriptions in ``meta/argument_specs.yml`` so only actual filesystem paths are typed and documented as paths.
+- Remove leftover ``default`` entries from deprecated variables in ``meta/argument_specs.yml`` so fallback behavior works as intended.
+
 v1.3.0
 ======
 
