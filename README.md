@@ -104,4 +104,4 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 ## Author Information
 
-Juan Manuel Palacios (<jmpalacios@gmail.com>).
+Juan Manuel Palacios Plaza (<jmpalacios@gmail.com>).
