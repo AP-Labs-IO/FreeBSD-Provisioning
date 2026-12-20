@@ -38,8 +38,8 @@ Bastille-based jail hosting.
 ---
 bastille_releases:
   - 14.5-RELEASE
-  - 15.1-RELEASE
-bastille_default_release: 15.1-RELEASE
+  - 15.2-RELEASE
+bastille_default_release: 15.2-RELEASE
 bastille_templates_repository: https://github.com/example/bastille-templates.git
 
 # Playbook (e.g. playbook.yml):

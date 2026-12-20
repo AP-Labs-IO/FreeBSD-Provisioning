@@ -59,7 +59,7 @@ argument_specs:
         description: List of FreeBSD releases that Bastille should bootstrap. Should include the release listed in O(bastille_default_release).
         example:
           - 14.5-RELEASE
-          - 15.1-RELEASE
+          - 15.2-RELEASE
       bastille_templates_repository:
         type: str
         required: true
@@ -71,8 +71,8 @@ argument_specs:
       ---
       bastille_releases:
         - 14.5-RELEASE
-        - 15.1-RELEASE
-      bastille_default_release: 15.1-RELEASE
+        - 15.2-RELEASE
+      bastille_default_release: 15.2-RELEASE
       bastille_templates_repository: https://github.com/example/bastille-templates.git
 
       # Playbook (e.g. playbook.yml):
