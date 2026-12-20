@@ -27,6 +27,10 @@ runtime_security_sysctls:
     - key: security.bsd.unprivileged_mlock
       value: 0
       description: Prevent unprivileged users from locking physical memory
+    - key: security.bsd.unprivileged_kenv_read
+      value: 0
+      min_version: "15.2"
+      description: Disable unprivileged access to kernel environment variables
     - key: kern.elf32.aslr.enable
       value: 1
       description: Enable address map randomization for ELF32
@@ -57,7 +61,3 @@ runtime_security_sysctls:
     - key: net.inet.tcp.drop_synfin
       value: 1
       description: Drop TCP packets with SYN+FIN bits set
-    - key: security.bsd.unprivileged_kenv_read
-      value: 0
-      min_version: "15.2"
-      description: Disable unprivileged access to kernel environment variables
