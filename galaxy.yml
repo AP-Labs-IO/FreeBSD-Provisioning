@@ -5,7 +5,9 @@ version: 1.4.1
 readme: README.md
 authors:
   - Juan Manuel Palacios Plaza <jmpalacios@gmail.com>
-description: Unified Ansible collection for FreeBSD provisioning and configuration.
+description: >-
+  Comprehensive framework for bootstrapping, configuring, securing, and maintaining FreeBSD nodes with simplicity, modularity,
+  and flexibility.
 license:
   - Apache-2.0
 tags:
