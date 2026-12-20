@@ -4,6 +4,19 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.4.2
+======
+
+Release Summary
+---------------
+
+Minor documentation improvements.
+
+Minor Changes
+-------------
+
+- Documentation - Improved and harmonized collection description across Ansible Galaxy and README.md.
+
 v1.4.1
 ======
 

@@ -200,3 +200,12 @@ releases:
     fragments:
       - 1.4.1-release.yml
     release_date: '2026-12-19'
+  1.4.2:
+    changes:
+      minor_changes:
+        - Documentation - Improved and harmonized collection description across Ansible
+          Galaxy and README.md.
+      release_summary: Minor documentation improvements.
+    fragments:
+      - 1.4.2-release.yml
+    release_date: '2026-12-19'
