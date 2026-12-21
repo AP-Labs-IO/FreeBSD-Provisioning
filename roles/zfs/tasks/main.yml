@@ -75,7 +75,7 @@
         content: "{{ item.key }}"
       loop: "{{ zfs_encryption_datasets }}"
 
-    - name: Configure keylocation property
+    - name: Configure ZFS keylocation property
       community.general.zfs:
         name: "{{ item.dataset }}"
         state: present
