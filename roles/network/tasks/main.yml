@@ -302,6 +302,25 @@
     pfil_value: "{{ effective_bridge_filtering | ternary(1, 0) }}"
   tags: [kernel, tunables, base, config, runtime]
 
+- name: Configure extra kernel tunables
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+  loop: >-
+    {{
+      (network_extra_kernel_tunables | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (
+        network_extra_kernel_tunables
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
+        | list
+      )
+    }}
+  loop_control:
+    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+  tags: [kernel, tunables, extra, config]
+
 - name: Install packages
   community.general.pkgng:
     name: "{{ network_connectivity_packages }}"

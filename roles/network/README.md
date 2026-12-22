@@ -62,6 +62,11 @@ Network interfaces configuration, routing, and DNS resolution.
 | `network_receive_buffer_size` | `int` | no | `1048576` | Initial TCP receive socket buffer size in bytes (`net.inet.tcp.recvspace` `sysctl`(8)). |
 | `network_receive_delayed_ack` | `int` | no | `0` | TCP delayed ACK setting (`net.inet.tcp.delayed_ack` `sysctl`(8)). |
 | `network_connectivity_packages` | `list` of `str` | no | `["net/arping", "net/mtr@nox11"]` | Network diagnostic packages to install. |
+| `network_extra_kernel_tunables[]` | `list` of `dict` | no | `[]` | Extra kernel tunables to set via `sysctl`(8). |
+| `network_extra_kernel_tunables[].key` | `str` | **yes** | — | Name of the kernel tunable. |
+| `network_extra_kernel_tunables[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
+| `network_extra_kernel_tunables[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
+| `network_extra_kernel_tunables[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
 
 #### Example Usage
 
@@ -122,6 +127,15 @@ network_dns_resolver:
     - 192.168.2.53
     - 2606:4700:4700::1111
   options: edns0
+
+network_extra_kernel_tunables:
+- key: net.link.bridge.inherit_mac
+  value: 1
+  description: Inherit MAC address from the first bridge member
+- key: net.inet6.ip6.stableaddr_netifsource
+  value: 2
+  min_version: 15.0
+  description: Use MAC addressess for RFC7217 IPv6 addresses
 
 # Playbook (e.g. playbook.yml):
 ---
