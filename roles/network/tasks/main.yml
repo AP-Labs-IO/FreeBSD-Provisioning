@@ -271,7 +271,7 @@
   ansible.builtin.meta: flush_handlers
   tags: [resolver, config]
 
-- name: Configure base runtime settings
+- name: Configure base kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -300,7 +300,7 @@
           if network_bridge_filtering_disabled is defined
           else (network_bridge_filtering_enabled | bool) }}
     pfil_value: "{{ effective_bridge_filtering | ternary(1, 0) }}"
-  tags: [runtime, config]
+  tags: [kernel, tunables, base, config, runtime]
 
 - name: Install packages
   community.general.pkgng:
