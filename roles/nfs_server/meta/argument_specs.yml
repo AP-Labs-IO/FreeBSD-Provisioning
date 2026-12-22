@@ -88,12 +88,12 @@ argument_specs:
         type: list
         elements: dict
         default: []
-        description: Extra runtime kernel tunables to set via C(sysctl)(8).
+        description: Extra kernel tunables to set via C(sysctl)(8).
         options:
           key:
             type: str
             required: true
-            description: Name of the runtime kernel tunable.
+            description: Name of the kernel tunable.
             example: vfs.nfsd.debuglevel
           value:
             type: raw
