@@ -27,7 +27,7 @@
       value: "{{ nfs_server_cpu_threads if (nfs_server_cpu_threads <= 32) else 32 }}"
       description: Max threads per file handle
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   notify: Reboot
   tags: [loader, settings, base, config]
 

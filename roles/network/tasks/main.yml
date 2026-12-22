@@ -24,7 +24,7 @@
       value: "{{ network_max_socket_buffer_size }}"
       description: Max socket buffer size
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   notify: Reboot
   tags: [loader, config]
 

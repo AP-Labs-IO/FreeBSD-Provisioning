@@ -50,7 +50,7 @@
       value: "{{ zfs_lowmem_callback_period }}"
       description: Set low memory callback period
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   notify: Reboot
   tags: [loader, settings, base, config, boot-time]
 
@@ -255,7 +255,7 @@
       value: "{{ zfs_file_timestamp_precision }}"
       description: Set file timestamp precision
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   vars:
     gb_to_bytes: "{{ 1024 * 1024 * 1024 }}"
     memtotal_gb: "{{ (ansible_facts['memtotal_mb'] | float) / 1024.0 }}"
