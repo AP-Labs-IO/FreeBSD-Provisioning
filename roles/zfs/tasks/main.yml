@@ -76,6 +76,20 @@
   notify: Reboot
   tags: [loader, settings, extra, config]
 
+- name: Configure base early rc(8) settings
+  community.general.sysrc:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+  loop:
+    - key: zfs_enable
+      value: "YES"
+      description: Enable ZFS
+  loop_control:
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
+  notify: Reboot
+  tags: [rc, settings, extra, config]
+
 - name: Start zfsd
   ansible.builtin.service:
     name: zfsd

@@ -57,9 +57,6 @@ boot_extra_loader_settings:
     value: 0
     description: Disallow destructive DTrace
 boot_extra_rc_settings:
-  - key: zfs_enable
-    value: "YES"
-    description: Enable ZFS
   - key: ntpd_sync_on_start
     value: "YES"
     description: Synchronize time on boot
