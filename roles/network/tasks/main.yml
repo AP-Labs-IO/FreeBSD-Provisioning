@@ -26,7 +26,7 @@
   loop_control:
     label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, base, config]
 
 - name: Start rtsold
   ansible.builtin.service:
