@@ -113,3 +113,18 @@
         name: kern.init_shutdown_timeout
         state: present
         value: "{{ vm_bhyve_host_shutdown_hard_timeout }}"
+
+- name: Configure post-boot filesystem expansion
+  tags: [swap, postboot]
+  block:
+    - name: Disable automatic swap partition addition
+      community.general.sysrc:
+        name: growfs_swap_size
+        state: present
+        value: 0
+
+    - name: Enable post-boot filesystem expansion
+      community.general.sysrc:
+        name: growfs_postboot_enable
+        state: present
+        value: "YES"
