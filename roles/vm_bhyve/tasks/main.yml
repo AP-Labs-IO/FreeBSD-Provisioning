@@ -19,7 +19,7 @@
     value: "YES"
     path: /boot/loader.conf
   notify: Reboot
-  tags: [bhyve, module, config]
+  tags: [bhyve, kernel, module, config]
 
 - name: Reserve PCI passthrough devices
   community.general.sysrc:
@@ -28,7 +28,7 @@
     value: "{{ vm_bhyve_passthrough_devices | join(' ') }}"
     path: /boot/loader.conf
   notify: Reboot
-  tags: [kernel, config, modules]
+  tags: [pptdevs, pci, passthrough, kernel, config, modules]
 
 - name: Expose zvols as device files
   ansible.posix.sysctl:
