@@ -29,6 +29,7 @@ Loader and early `rc`(8) configurations.
 | `boot_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
 | `boot_keymap` | `str` | **yes** | — | Desired system console keymap. |
 | `boot_timezone` | `str` | **yes** | — | Desired system timezone. |
+| `boot_crash_dump_device` | `str` | no | `AUTO` | Device to which crash dumps should be written, according to the `dumpdev` `rc.conf`(5) setting. |
 | `boot_extra_rc_settings[]` | `list` of `dict` | no | — | Extra early `rc.conf`(5) settings that require a reboot. DEPRECATED: Replaced by `boot_extra_early_rc_settings` for clearer terminology. |
 | `boot_extra_rc_settings[].key` | `str` | **yes** | — | Name of the `rc.conf`(5) setting. |
 | `boot_extra_rc_settings[].value` | `raw` | **yes** | — | Desired value for the setting. |

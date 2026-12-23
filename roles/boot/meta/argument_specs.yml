@@ -66,6 +66,11 @@ argument_specs:
         required: true
         description: Desired system timezone.
         example: America/New_York
+      boot_crash_dump_device:
+        type: str
+        default: AUTO
+        description: Device to which crash dumps should be written, according to the C(dumpdev) C(rc.conf)(5) setting.
+        example: /dev/gpt/swap01.eli
       boot_extra_rc_settings:
         type: list
         elements: dict
