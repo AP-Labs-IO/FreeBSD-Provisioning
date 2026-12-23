@@ -65,7 +65,7 @@
     value: "YES"
   tags: [enable, config]
 
-- name: Disable system support checks
+- name: Configure system support checks
   community.general.sysrc:
     name: vm_disable_host_checks
     state: "{{ (vm_bhyve_host_checks_disabled == true) | ternary('present', 'absent') }}"
