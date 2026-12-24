@@ -29,11 +29,16 @@ Loader and early `rc`(8) configurations.
 | `boot_extra_loader_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the loader setting. |
 | `boot_keymap` | `str` | **yes** | — | Desired system console keymap. |
 | `boot_timezone` | `str` | **yes** | — | Desired system timezone. |
-| `boot_extra_rc_settings[]` | `list` of `dict` | no | `[]` | Extra early `rc.conf`(5) settings that require a reboot. |
+| `boot_extra_rc_settings[]` | `list` of `dict` | no | — | Extra early `rc.conf`(5) settings that require a reboot. DEPRECATED: Replaced by `boot_extra_early_rc_settings` for clearer terminology. |
 | `boot_extra_rc_settings[].key` | `str` | **yes** | — | Name of the `rc.conf`(5) setting. |
 | `boot_extra_rc_settings[].value` | `raw` | **yes** | — | Desired value for the setting. |
 | `boot_extra_rc_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this setting (skipped on older releases). |
 | `boot_extra_rc_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the `rc.conf`(5) setting. |
+| `boot_extra_early_rc_settings[]` | `list` of `dict` | no | — | Extra early `rc.conf`(5) settings that require a reboot. |
+| `boot_extra_early_rc_settings[].key` | `str` | **yes** | — | Name of the `rc.conf`(5) setting. |
+| `boot_extra_early_rc_settings[].value` | `raw` | **yes** | — | Desired value for the setting. |
+| `boot_extra_early_rc_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this setting (skipped on older releases). |
+| `boot_extra_early_rc_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the `rc.conf`(5) setting. |
 | `boot_moused_enabled` | `bool` | no | `true` | Enable and start the console mouse daemon (`moused`(8)). |
 | `boot_efi_partition` | `path` | no | `/dev/gpt/efiboot0` | Device path of the EFI system partition mounted at `/boot/efi`. |
 | `boot_swap_devices` | `list` of `path` | no | — | List of full device paths to activate as swap (replaces stock swap devices when defined). |
@@ -56,7 +61,7 @@ boot_extra_loader_settings:
   - key: security.bsd.allow_destructive_dtrace
     value: 0
     description: Disallow destructive DTrace
-boot_extra_rc_settings:
+boot_extra_early_rc_settings:
   - key: ntpd_sync_on_start
     value: "YES"
     description: Synchronize time on boot

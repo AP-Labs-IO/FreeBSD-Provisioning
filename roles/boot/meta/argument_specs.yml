@@ -69,7 +69,28 @@ argument_specs:
       boot_extra_rc_settings:
         type: list
         elements: dict
-        default: []
+        description:
+          - Extra early C(rc.conf)(5) settings that require a reboot.
+          - "DEPRECATED: Replaced by O(boot_extra_early_rc_settings) for clearer terminology."
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the C(rc.conf)(5) setting.
+          value:
+            type: raw
+            required: true
+            description: Desired value for the setting.
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this setting (skipped on older releases).
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the C(rc.conf)(5) setting.
+      boot_extra_early_rc_settings:
+        type: list
+        elements: dict
         description: Extra early C(rc.conf)(5) settings that require a reboot.
         options:
           key:
@@ -123,7 +144,7 @@ argument_specs:
         - key: security.bsd.allow_destructive_dtrace
           value: 0
           description: Disallow destructive DTrace
-      boot_extra_rc_settings:
+      boot_extra_early_rc_settings:
         - key: ntpd_sync_on_start
           value: "YES"
           description: Synchronize time on boot
