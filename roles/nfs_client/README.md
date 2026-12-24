@@ -17,7 +17,7 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 <!-- BEGIN_ANSIBLE_DOCS -->
 ### Entrypoint: `main`
 
-NFS client & shares.
+NFS client & shares with numeric owner mapping.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |

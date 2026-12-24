@@ -14,7 +14,7 @@
 ---
 galaxy_info:
   author: Juan Manuel Palacios Plaza
-  description: NFS client & shares
+  description: NFS client & shares with numeric owner mapping
   license: Apache-2.0
   min_ansible_version: "2.19.0"
   platforms:
