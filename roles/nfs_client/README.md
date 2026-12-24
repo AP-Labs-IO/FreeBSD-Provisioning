@@ -56,11 +56,11 @@ nfs_client_shares:
   - host: nfs-server.lan
     src: /exports/project-a
     path: /mnt/projects-a
-    opts: rw,nfsv4
+    opts: nfsv4,rw
   - host: nfs-server.lan
     src: /exports/project-b
     path: /mnt/project-b
-    opts: ro,nfsv4,bgnow,nolockd
+    opts: nfsv4,ro,bgnow,nolockd
 
 # Playbook (e.g. playbook.yml):
 ---

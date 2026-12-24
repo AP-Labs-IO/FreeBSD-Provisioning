@@ -95,7 +95,7 @@ argument_specs:
             type: str
             required: true
             description: Mount options string.
-            example: rw,nfsv4,minorversion=2
+            example: nfsv4,rw,minorversion=2
     examples: |
 
       # Inventory (e.g. inventory/group_vars/jail-hosts.yml):
@@ -112,11 +112,11 @@ argument_specs:
         - host: nfs-server.lan
           src: /exports/project-a
           path: /mnt/projects-a
-          opts: rw,nfsv4
+          opts: nfsv4,rw
         - host: nfs-server.lan
           src: /exports/project-b
           path: /mnt/project-b
-          opts: ro,nfsv4,bgnow,nolockd
+          opts: nfsv4,ro,bgnow,nolockd
 
       # Playbook (e.g. playbook.yml):
       ---
