@@ -88,7 +88,7 @@
   loop_control:
     label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [rc, settings, extra, config]
+  tags: [rc, settings, base, config, extra]
 
 - name: Start zfsd
   ansible.builtin.service:
