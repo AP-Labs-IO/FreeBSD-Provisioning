@@ -105,7 +105,7 @@ then
     exit 3
 fi
 
-bastille create --bridge --static-mac --clone ${tmp_name} ${release} "${ip_options}" ${bridge}
+bastille create --bridge --mac static --clone ${tmp_name} ${release} "${ip_options}" ${bridge}
 if [ "${tmp_name}" != "${targe_name}" ]
 then
     bastille stop ${tmp_name}
