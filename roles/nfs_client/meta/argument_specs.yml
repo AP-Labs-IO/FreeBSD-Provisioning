@@ -15,8 +15,7 @@
 argument_specs:
   main:
     short_description: NFS client & shares
-    description:
-      - Configures NFS client C(rc.conf)(5) settings, kernel tunables, and C(/etc/fstab) NFS mounts.
+    description: Configures NFS client C(rc.conf)(5) settings, kernel tunables, and C(/etc/fstab) NFS mounts.
     options:
       nfs_client_access_cache:
         type: int
