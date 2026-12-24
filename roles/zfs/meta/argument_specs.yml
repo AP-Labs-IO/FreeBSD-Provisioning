@@ -334,21 +334,17 @@ argument_specs:
             type: str
             required: true
             description: Name of the runtime kernel tunable.
-            example: vfs.zfs.arc.grow_retry
           value:
             type: raw
             required: true
             description: Desired value for the kernel tunable.
-            example: 5
           min_version:
             type: str
             description: >
               Minimum OS release version required to apply this tunable (skipped on older releases).
-            example: "15.2"
           description:
             type: str
             description: Human-readable description of the effect of recording the kernel tunable.
-            example: Wait 5 seconds before retrying ZFS ARC growth
       zfs_extra_kernel_tunables:
         type: list
         elements: dict
