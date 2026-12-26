@@ -17,7 +17,7 @@ The last set of requirements can be easily met by running the [`ap_labs.freebsd_
 <!-- BEGIN_ANSIBLE_DOCS -->
 ### Entrypoint: `main`
 
-NFS client & shares.
+NFS client & shares with numeric owner mapping.
 
 | Variable | Type | Required | Default | Description |
 | :--- | :--- | :---: | :--- | :--- |
@@ -28,8 +28,8 @@ NFS client & shares.
 | `nfs_client_extra_kernel_settings[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
 | `nfs_client_extra_kernel_settings[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `nfs_client_extra_kernel_settings[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
-| `nfs_client_extra_kernel_tunables[]` | `list` of `dict` | no | `[]` | Extra runtime kernel tunables to set via `sysctl`(8). |
-| `nfs_client_extra_kernel_tunables[].key` | `str` | **yes** | — | Name of the runtime kernel tunable. |
+| `nfs_client_extra_kernel_tunables[]` | `list` of `dict` | no | `[]` | Extra kernel tunables to set via `sysctl`(8). |
+| `nfs_client_extra_kernel_tunables[].key` | `str` | **yes** | — | Name of the kernel tunable. |
 | `nfs_client_extra_kernel_tunables[].value` | `raw` | **yes** | — | Desired value for the kernel tunable. |
 | `nfs_client_extra_kernel_tunables[].min_version` | `str` | no | — | Minimum OS release version required to apply this tunable (skipped on older releases). |
 | `nfs_client_extra_kernel_tunables[].description` | `str` | no | — | Human-readable description of the effect of recording the kernel tunable. |
@@ -56,11 +56,11 @@ nfs_client_shares:
   - host: nfs-server.lan
     src: /exports/project-a
     path: /mnt/projects-a
-    opts: rw,nfsv4
+    opts: nfsv4,rw
   - host: nfs-server.lan
     src: /exports/project-b
     path: /mnt/project-b
-    opts: ro,nfsv4
+    opts: nfsv4,ro,bgnow,nolockd
 
 # Playbook (e.g. playbook.yml):
 ---

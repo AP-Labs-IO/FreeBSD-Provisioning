@@ -32,6 +32,64 @@
         group: wheel
         mode: "0755"
 
+- name: Configure base loader settings
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+    sysctl_file: /boot/loader.conf
+    reload: false
+  loop:
+    - key: vfs.zfs.vdev.async_write_max_active
+      value: "{{ zfs_vdev_async_write_max_active }}"
+      description: Set per vdev maximum async write I/O operations
+    - key: vfs.zfs.vdev.async_write_min_active
+      value: "{{ zfs_vdev_async_write_min_active }}"
+      description: Set per vdev minimum async write I/O operations
+    - key: vm.lowmem_period
+      value: "{{ zfs_lowmem_callback_period }}"
+      description: Set low memory callback period
+  loop_control:
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
+  notify: Reboot
+  tags: [loader, settings, base, config, boot-time]
+
+- name: Configure extra loader settings
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+    sysctl_file: /boot/loader.conf
+    reload: false
+  loop: >-
+    {{
+      (zfs_extra_loader_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (
+        zfs_extra_loader_settings
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
+        | list
+      )
+    }}
+  loop_control:
+    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+  notify: Reboot
+  tags: [loader, settings, extra, config]
+
+- name: Configure base early rc(8) settings
+  community.general.sysrc:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+  loop:
+    - key: zfs_enable
+      value: "YES"
+      description: Enable ZFS
+  loop_control:
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
+  notify: Reboot
+  tags: [rc, settings, base, config, extra]
+
 - name: Start zfsd
   ansible.builtin.service:
     name: zfsd
@@ -75,7 +133,7 @@
         content: "{{ item.key }}"
       loop: "{{ zfs_encryption_datasets }}"
 
-    - name: Configure keylocation property
+    - name: Configure ZFS keylocation property
       community.general.zfs:
         name: "{{ item.dataset }}"
         state: present
@@ -195,50 +253,6 @@
   ansible.builtin.import_tasks: zrepl_source.yml
   tags: [snapshotting, replication, config, source]
 
-- name: Configure base loader settings
-  ansible.posix.sysctl:
-    name: "{{ item.key }}"
-    state: present
-    value: "{{ item.value }}"
-    sysctl_file: /boot/loader.conf
-    reload: false
-  loop:
-    - key: vfs.zfs.vdev.async_write_max_active
-      value: "{{ zfs_vdev_async_write_max_active }}"
-      description: Set per vdev maximum async write I/O operations
-    - key: vfs.zfs.vdev.async_write_min_active
-      value: "{{ zfs_vdev_async_write_min_active }}"
-      description: Set per vdev minimum async write I/O operations
-    - key: vm.lowmem_period
-      value: "{{ zfs_lowmem_callback_period }}"
-      description: Set low memory callback period
-  loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
-  notify: Reboot
-  tags: [loader, settings, base, config, boot-time]
-
-- name: Configure extra loader settings
-  ansible.posix.sysctl:
-    name: "{{ item.key }}"
-    state: present
-    value: "{{ item.value }}"
-    sysctl_file: /boot/loader.conf
-    reload: false
-  loop: >-
-    {{
-      (zfs_extra_loader_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
-      (
-        zfs_extra_loader_settings
-        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
-        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
-        | list
-      )
-    }}
-  loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
-  notify: Reboot
-  tags: [loader, settings, extra, config]
-
 - name: Configure base kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
@@ -255,7 +269,7 @@
       value: "{{ zfs_file_timestamp_precision }}"
       description: Set file timestamp precision
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   vars:
     gb_to_bytes: "{{ 1024 * 1024 * 1024 }}"
     memtotal_gb: "{{ (ansible_facts['memtotal_mb'] | float) / 1024.0 }}"

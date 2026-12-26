@@ -77,7 +77,7 @@
       value: "{{ runtime_kq_calloutmax }}"
       description: Maximum number of callouts allocated for kqueue
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   tags: [kernel, tunables, base, config]
 
 - name: Configure extra kernel tunables

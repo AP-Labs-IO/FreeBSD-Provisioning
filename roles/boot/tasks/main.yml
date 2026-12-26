@@ -67,6 +67,20 @@
       when: boot_timezone != (boot_reg_current_tz.content | default('') | b64decode | trim)
       changed_when: true
 
+- name: Configure base early rc(8) settings
+  community.general.sysrc:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+  loop:
+    - key: dumpdev
+      value: "{{ boot_crash_dump_device }}"
+      description: Use the first swap device for crash dumps
+  loop_control:
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
+  notify: Reboot
+  tags: [rc, settings, base, config]
+
 - name: Configure extra early rc(8) settings
   community.general.sysrc:
     name: "{{ item.key }}"
@@ -74,9 +88,9 @@
     value: "{{ item.value }}"
   loop: >-
     {{
-      (boot_extra_rc_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (boot_extra_early_rc_settings | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
       (
-        boot_extra_rc_settings
+        boot_extra_early_rc_settings
         | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
         | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
         | list

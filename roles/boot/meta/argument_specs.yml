@@ -66,10 +66,36 @@ argument_specs:
         required: true
         description: Desired system timezone.
         example: America/New_York
+      boot_crash_dump_device:
+        type: str
+        default: AUTO
+        description: Device to which crash dumps should be written, according to the C(dumpdev) C(rc.conf)(5) setting.
+        example: /dev/gpt/swap01.eli
       boot_extra_rc_settings:
         type: list
         elements: dict
-        default: []
+        description:
+          - Extra early C(rc.conf)(5) settings that require a reboot.
+          - "DEPRECATED: Replaced by O(boot_extra_early_rc_settings) for clearer terminology."
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the C(rc.conf)(5) setting.
+          value:
+            type: raw
+            required: true
+            description: Desired value for the setting.
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this setting (skipped on older releases).
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the C(rc.conf)(5) setting.
+      boot_extra_early_rc_settings:
+        type: list
+        elements: dict
         description: Extra early C(rc.conf)(5) settings that require a reboot.
         options:
           key:
@@ -123,10 +149,7 @@ argument_specs:
         - key: security.bsd.allow_destructive_dtrace
           value: 0
           description: Disallow destructive DTrace
-      boot_extra_rc_settings:
-        - key: zfs_enable
-          value: "YES"
-          description: Enable ZFS
+      boot_extra_early_rc_settings:
         - key: ntpd_sync_on_start
           value: "YES"
           description: Synchronize time on boot

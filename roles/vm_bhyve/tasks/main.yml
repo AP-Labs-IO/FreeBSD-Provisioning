@@ -19,7 +19,7 @@
     value: "YES"
     path: /boot/loader.conf
   notify: Reboot
-  tags: [bhyve, module, config]
+  tags: [bhyve, kernel, module, config]
 
 - name: Reserve PCI passthrough devices
   community.general.sysrc:
@@ -28,7 +28,7 @@
     value: "{{ vm_bhyve_passthrough_devices | join(' ') }}"
     path: /boot/loader.conf
   notify: Reboot
-  tags: [kernel, config, modules]
+  tags: [pptdevs, pci, passthrough, kernel, config, modules]
 
 - name: Expose zvols as device files
   ansible.posix.sysctl:
@@ -65,7 +65,7 @@
     value: "YES"
   tags: [enable, config]
 
-- name: Disable system support checks
+- name: Configure system support checks
   community.general.sysrc:
     name: vm_disable_host_checks
     state: "{{ (vm_bhyve_host_checks_disabled == true) | ternary('present', 'absent') }}"
@@ -113,3 +113,18 @@
         name: kern.init_shutdown_timeout
         state: present
         value: "{{ vm_bhyve_host_shutdown_hard_timeout }}"
+
+- name: Configure post-boot filesystem expansion
+  tags: [swap, postboot]
+  block:
+    - name: Disable automatic swap partition addition
+      community.general.sysrc:
+        name: growfs_swap_size
+        state: present
+        value: 0
+
+    - name: Enable post-boot filesystem expansion
+      community.general.sysrc:
+        name: growfs_postboot_enable
+        state: present
+        value: "YES"

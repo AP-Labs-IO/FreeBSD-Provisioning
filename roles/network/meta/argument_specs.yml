@@ -228,6 +228,31 @@ argument_specs:
           - net/arping
           - net/mtr@nox11
         description: Network diagnostic packages to install.
+      network_extra_kernel_tunables:
+        type: list
+        elements: dict
+        default: []
+        description: Extra kernel tunables to set via C(sysctl)(8).
+        options:
+          key:
+            type: str
+            required: true
+            description: Name of the kernel tunable.
+            example: vfs.nfs.debuglevel
+          value:
+            type: raw
+            required: true
+            description: Desired value for the kernel tunable.
+            example: 1
+          min_version:
+            type: str
+            description: >
+              Minimum OS release version required to apply this tunable (skipped on older releases).
+            example: "15.2"
+          description:
+            type: str
+            description: Human-readable description of the effect of recording the kernel tunable.
+            example: Set NFS debug level to 1
     # The required_if attribute below is commented out because ansible-lint, as of version 26.11.0, still doesn't recognize
     # it as a valid member of the argument_specs.$entryPoint specification.
     # required_if:
@@ -290,6 +315,15 @@ argument_specs:
           - 192.168.2.53
           - 2606:4700:4700::1111
         options: edns0
+
+      network_extra_kernel_tunables:
+      - key: net.link.bridge.inherit_mac
+        value: 1
+        description: Inherit MAC address from the first bridge member
+      - key: net.inet6.ip6.stableaddr_netifsource
+        value: 2
+        min_version: 15.0
+        description: Use MAC addressess for RFC7217 IPv6 addresses
 
       # Playbook (e.g. playbook.yml):
       ---

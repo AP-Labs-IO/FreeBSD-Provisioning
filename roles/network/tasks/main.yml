@@ -24,9 +24,9 @@
       value: "{{ network_max_socket_buffer_size }}"
       description: Max socket buffer size
   loop_control:
-    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
   notify: Reboot
-  tags: [loader, config]
+  tags: [loader, settings, base, config]
 
 - name: Start rtsold
   ansible.builtin.service:
@@ -271,7 +271,7 @@
   ansible.builtin.meta: flush_handlers
   tags: [resolver, config]
 
-- name: Configure base runtime settings
+- name: Configure base kernel tunables
   ansible.posix.sysctl:
     name: "{{ item.key }}"
     state: present
@@ -300,7 +300,26 @@
           if network_bridge_filtering_disabled is defined
           else (network_bridge_filtering_enabled | bool) }}
     pfil_value: "{{ effective_bridge_filtering | ternary(1, 0) }}"
-  tags: [runtime, config]
+  tags: [kernel, tunables, base, config, runtime]
+
+- name: Configure extra kernel tunables
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+  loop: >-
+    {{
+      (network_extra_kernel_tunables | ansible.builtin.rejectattr('min_version', 'ansible.builtin.defined') | list) +
+      (
+        network_extra_kernel_tunables
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.defined')
+        | ansible.builtin.selectattr('min_version', 'ansible.builtin.version', ansible_facts['distribution_version'], '<=')
+        | list
+      )
+    }}
+  loop_control:
+    label: "{{ item.description ~ ': ' if item.description is defined else '' }}{{ item.key }} -> {{ item.value }}"
+  tags: [kernel, tunables, extra, config]
 
 - name: Install packages
   community.general.pkgng:

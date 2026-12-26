@@ -28,6 +28,22 @@
     file: "freebsd_{{ ansible_facts['distribution_major_version'] }}.yml"
   tags: [config]
 
+- name: Configure base loader settings
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    state: present
+    value: "{{ item.value }}"
+    sysctl_file: /boot/loader.conf
+    reload: false
+  loop:
+    - key: kern.racct.enable
+      value: 1
+      description: Enable RACCT/RCTL
+  loop_control:
+    label: "{{ item.description }}: {{ item.key }} -> {{ item.value }}"
+  notify: Reboot
+  tags: [loader, settings, base, config]
+
 - name: Install packages
   community.general.pkgng:
     name:
