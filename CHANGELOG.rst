@@ -4,6 +4,32 @@ Ap\_Labs.Freebsd\_Provisioning Release Notes
 
 .. contents:: Topics
 
+v1.5.0
+======
+
+Release Summary
+---------------
+
+This release updates the ``bastille`` helper script for Bastille 1.5 syntax, introduces new base loader and early ``rc(8)`` configurations across several roles, adds extra kernel tunables support to the ``network`` role, enables post-boot filesystem expansion in ``vm_bhyve``, and standardizes task tags and role documentation.
+
+Minor Changes
+-------------
+
+- bastille - Added a base loader settings task (``loader``, ``settings``, ``base``, ``config``) and corresponding ``Reboot`` handler to enable resource accounting and limits via ``kern.racct.enable=1`` in ``/boot/loader.conf``.
+- bastille - Updated the optional jail creation helper script template (``create-jail.sh.j2``) to use ``--mac static`` instead of ``--static-mac`` to align with Bastille 1.5 syntax (requires Bastille 1.5 or newer if the helper script is used).
+- boot - Added a base early ``rc(8)`` settings task to configure the system crash dump device (``dumpdev``) via the new ``boot_crash_dump_device`` variable (defaulting to ``AUTO``).
+- network - Added support for configuring custom ``sysctl(8)`` parameters via the new ``network_extra_kernel_tunables`` variable, supporting optional ``min_version`` filtering and human-readable descriptions.
+- network - Standardized task names and tags across loader settings and base kernel tunables tasks while preserving legacy tags (such as ``runtime``) for backwards compatibility.
+- nfs_client, nfs_server, runtime, zfs - Clarified role descriptions and ``argument_specs.yml`` metadata by removing ambiguous ``runtime`` phrasing from kernel tunable descriptions and omitting examples from deprecated variables.
+- vm_bhyve - Configured post-boot filesystem expansion by enabling ``growfs_postboot_enable`` and disabling automatic swap partition creation (``growfs_swap_size=0``).
+- vm_bhyve - Expanded task tags on kernel module loading and PCI passthrough reservation tasks while preserving existing tags for backwards compatibility.
+- zfs - Added a base early ``rc(8)`` settings task to ensure ``zfs_enable`` is explicitly set to ``"YES"``, reordered loader settings tasks, and standardized tags while retaining legacy tags for backwards compatibility.
+
+Deprecated Features
+-------------------
+
+- boot - Deprecated ``boot_extra_rc_settings`` in favor of ``boot_extra_early_rc_settings`` for clearer nomenclature; existing configurations using ``boot_extra_rc_settings`` continue to work seamlessly.
+
 v1.4.2
 ======
 
