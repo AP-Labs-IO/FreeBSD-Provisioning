@@ -86,17 +86,17 @@ then
 fi
 
 tmp_name=$1
-targe_name=$2
+target_name=$2
 bridge=$3
 shift 3
 
 : ${release:="${DEFAULT_RELEASE}"}
 : ${ip_options:="${DEFAULT_IP_OPTIONS}"}
-: ${tmp_name:="${targe_name}"}
+: ${tmp_name:="${target_name}"}
 
-if bastille list ${targe_name} > /dev/null 2>&1
+if bastille list ${target_name} > /dev/null 2>&1
 then
-    echo "Jail \"${targe_name}\" already exists, cannot continue!"
+    echo "Jail \"${target_name}\" already exists, cannot continue!"
     exit 3
 fi
 if bastille list ${tmp_name} > /dev/null 2>&1
@@ -106,31 +106,31 @@ then
 fi
 
 bastille create --bridge --mac static --clone ${tmp_name} ${release} "${ip_options}" ${bridge}
-if [ "${tmp_name}" != "${targe_name}" ]
+if [ "${tmp_name}" != "${target_name}" ]
 then
     bastille stop ${tmp_name}
 
-    bastille rename ${tmp_name} ${targe_name}
-    sed -i '' -E -e '/^ifconfig_e0b_.+_name/s/-/_/g' ${BASTILLE_PREFIX}/jails/${targe_name}/root/etc/rc.conf
+    bastille rename ${tmp_name} ${target_name}
+    sed -i '' -E -e '/^ifconfig_e0b_.+_name/s/-/_/g' ${BASTILLE_PREFIX}/jails/${target_name}/root/etc/rc.conf
     rm -rf ${BASTILLE_PREFIX}/jails/${tmp_name}
 
-    bastille start ${targe_name}
+    bastille start ${target_name}
 fi
 
 if [ -n "${template:-}" ]
 then
     bastille bootstrap ${TEMPLATES_REPO}
-    bastille template -a ${targe_name} ${template} $@
+    bastille template -a ${target_name} ${template} $@
 fi
 
 if [ -n "${tree:-}" ]
 then
-    bastille cp ${targe_name} ${tree}/ /
+    bastille cp ${target_name} ${tree}/ /
 fi
 
 if [ -n "${tags:-}" ]
 then
-    bastille tags ${targe_name} add ${tags}
+    bastille tags ${target_name} add ${tags}
 fi
 
 exit $?
